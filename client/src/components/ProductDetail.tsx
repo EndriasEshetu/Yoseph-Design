@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { X, ShoppingBag, Minus, Plus } from "lucide-react";
+import { X, ShoppingBag, Minus, Plus, Share2, Loader2 } from "lucide-react";
 import { SiTiktok } from "react-icons/si";
 import {
   FaInstagram,
@@ -10,9 +10,14 @@ import {
 } from "react-icons/fa";
 import { Product } from "../data/products";
 import { useCart } from "../context/CartContext";
-import { SITE_URL } from "../config";
+import {
+  shareProductImageAndLink,
+  downloadImageAndCopyProductLink,
+  getSocialShareUrl,
+  type SocialSharePlatform,
+} from "../lib/productShare";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface ProductDetailProps {
@@ -31,7 +36,14 @@ export const ProductDetail = ({
   // Main image first, then additional images; main section shows selected, thumbnails show all
   const allImages = product ? [product.image, ...(product.images ?? [])] : [];
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const mainImage = allImages[selectedImageIndex] ?? "";
+  const [isSharing, setIsSharing] = useState(false);
+  const mainImage = allImages[selectedImageIndex] ?? allImages[0] ?? "";
+
+  useEffect(() => {
+    setSelectedImageIndex(0);
+    setQuantity(1);
+    setIsSharing(false);
+  }, [product?.id]);
 
   if (!product) return null;
 
@@ -47,36 +59,160 @@ export const ProductDetail = ({
   const incrementQuantity = () => setQuantity((prev) => Math.min(prev + 1, 10));
   const decrementQuantity = () => setQuantity((prev) => Math.max(prev - 1, 1));
 
-  const productShareUrl =
-    typeof window !== "undefined"
-      ? `${(SITE_URL || window.location.origin).replace(/\/$/, "")}/?product=${encodeURIComponent(product.id)}`
-      : "";
-  const productShareText = `Check out ${product.name} - Br ${product.price.toLocaleString()}`;
+  const shareLinks: readonly {
+    type: SocialSharePlatform;
+    name: string;
+    icon: typeof SiTiktok;
+    actionLabel: string;
+  }[] = [
+    {
+      type: "tiktok",
+      name: "TikTok",
+      icon: SiTiktok,
+      actionLabel: "Download image & copy link for TikTok",
+    },
+    {
+      type: "instagram",
+      name: "Instagram",
+      icon: FaInstagram,
+      actionLabel: "Download image & copy link for Instagram",
+    },
+    {
+      type: "whatsapp",
+      name: "WhatsApp",
+      icon: FaWhatsapp,
+      actionLabel: "Share on WhatsApp",
+    },
+    {
+      type: "facebook",
+      name: "Facebook",
+      icon: FaFacebookF,
+      actionLabel: "Share on Facebook",
+    },
+    {
+      type: "linkedin",
+      name: "LinkedIn",
+      icon: FaLinkedinIn,
+      actionLabel: "Share on LinkedIn",
+    },
+    {
+      type: "telegram",
+      name: "Telegram",
+      icon: FaTelegramPlane,
+      actionLabel: "Share on Telegram",
+    },
+  ];
 
-  const shareLinks = [
-    { type: "tiktok", name: "TikTok", icon: SiTiktok },
-    { type: "instagram", name: "Instagram", icon: FaInstagram },
-    { type: "whatsapp", name: "WhatsApp", icon: FaWhatsapp },
-    { type: "facebook", name: "Facebook", icon: FaFacebookF },
-    { type: "linkedin", name: "LinkedIn", icon: FaLinkedinIn },
-    { type: "telegram", name: "Telegram", icon: FaTelegramPlane },
-  ] as const;
+  const handleNativeImageShare = async () => {
+    if (isSharing) return;
+    setIsSharing(true);
 
-  const handleShare = (type: (typeof shareLinks)[number]["type"]) => {
-    const encodedUrl = encodeURIComponent(productShareUrl);
-    const encodedText = encodeURIComponent(productShareText);
+    try {
+      const outcome = await shareProductImageAndLink(
+        product,
+        mainImage || product.image,
+      );
 
-    const shareUrlMap = {
-      tiktok: productShareUrl,
-      instagram: productShareUrl,
-      whatsapp: `https://wa.me/?text=${encodedText}%20${encodedUrl}`,
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-      telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
-    } as const;
+      if (outcome.status === "shared" || outcome.status === "cancelled") {
+        return;
+      }
 
-    const targetUrl = shareUrlMap[type];
+      const { imageDownloaded, linkCopied, reason } = outcome;
 
+      if (reason === "cors") {
+        if (linkCopied) {
+          toast.info("Product link copied to clipboard", {
+            description:
+              "Image host restrictions prevented automatic attachment. You can share the copied link or save the image manually.",
+          });
+        } else {
+          toast.error("Could not attach product image", {
+            description:
+              "Image host restrictions blocked automatic access. Please copy the link from your browser.",
+          });
+        }
+        return;
+      }
+
+      if (reason === "network") {
+        toast.error("Network error while loading product image", {
+          description: linkCopied
+            ? "The product link was copied to your clipboard so you can still share it."
+            : "Please check your internet connection and try again.",
+        });
+        return;
+      }
+
+      if (reason === "missing-image") {
+        if (linkCopied) {
+          toast.info("Product link copied to clipboard", {
+            description: "No product image was available to attach.",
+          });
+        } else {
+          toast.error("Product image is unavailable to share.");
+        }
+        return;
+      }
+
+      if (imageDownloaded && linkCopied) {
+        toast.success("Product image downloaded & link copied", {
+          description:
+            "Attach the downloaded image and paste the copied link in your preferred app.",
+        });
+      } else if (imageDownloaded) {
+        toast.info("Product image downloaded", {
+          description:
+            "Could not access clipboard automatically. Please copy the product URL from your browser.",
+        });
+      } else if (linkCopied) {
+        toast.info("Product link copied to clipboard", {
+          description:
+            "Direct image sharing is unavailable on this browser. You can share the copied link directly.",
+        });
+      } else {
+        toast.error("Image sharing is unavailable on this browser", {
+          description:
+            "Please copy the product URL from the address bar to share.",
+        });
+      }
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
+  const handleShare = async (type: SocialSharePlatform) => {
+    if (type === "instagram" || type === "tiktok") {
+      if (isSharing) return;
+      setIsSharing(true);
+      const label = type === "instagram" ? "Instagram" : "TikTok";
+
+      try {
+        const { imageDownloaded, linkCopied } =
+          await downloadImageAndCopyProductLink(
+            product,
+            mainImage || product.image,
+          );
+
+        if (imageDownloaded && linkCopied) {
+          toast.info(`${label} does not support direct web link sharing`, {
+            description: `Product image downloaded and link copied! Open ${label} to post the image and paste the link.`,
+          });
+        } else if (linkCopied) {
+          toast.info(`${label} does not support direct web link sharing`, {
+            description: `Product link copied! Save the product image manually and paste the link in ${label}.`,
+          });
+        } else {
+          toast.error(`Could not prepare product share for ${label}`, {
+            description: `Save the product image and copy the link from your browser to post on ${label}.`,
+          });
+        }
+      } finally {
+        setIsSharing(false);
+      }
+      return;
+    }
+
+    const targetUrl = getSocialShareUrl(type, product);
     if (!targetUrl) return;
 
     window.open(targetUrl, "_blank", "noopener,noreferrer");
@@ -230,24 +366,41 @@ export const ProductDetail = ({
                         <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2 sm:mb-3">
                           Share with friends
                         </p>
+                        <button
+                          type="button"
+                          onClick={handleNativeImageShare}
+                          disabled={isSharing}
+                          aria-label={`Share ${product.name} image and link`}
+                          className="w-full mb-3 px-4 py-2.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-amber-500 hover:border-amber-500 hover:text-white text-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                          {isSharing ? (
+                            <Loader2 size={15} className="animate-spin" />
+                          ) : (
+                            <Share2 size={15} />
+                          )}
+                          <span>
+                            {isSharing
+                              ? "Preparing share..."
+                              : "Share Product Image & Link"}
+                          </span>
+                        </button>
                         <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4">
                           {shareLinks.map((social) => (
-                            <a
+                            <button
                               key={social.type}
-                              href="#"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                handleShare(social.type);
-                              }}
-                              aria-label={`Share on ${social.name}`}
-                              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center hover:bg-amber-500 hover:text-white transition-colors"
+                              type="button"
+                              disabled={isSharing}
+                              onClick={() => handleShare(social.type)}
+                              aria-label={social.actionLabel}
+                              title={social.actionLabel}
+                              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center hover:bg-amber-500 hover:text-white transition-colors disabled:opacity-60 cursor-pointer"
                             >
                               <social.icon size={14} className="sm:hidden" />
                               <social.icon
                                 size={18}
                                 className="hidden sm:block"
                               />
-                            </a>
+                            </button>
                           ))}
                         </div>
                       </div>

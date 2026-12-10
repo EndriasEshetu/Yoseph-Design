@@ -1,46 +1,104 @@
-import { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useShop } from '../context/ShopContext';
+import { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useShop } from "../context/ShopContext";
+import {
+  getProductShareUrl,
+  getShareBaseUrl,
+  resolveAbsoluteUrl,
+} from "../lib/productShare";
 
-const OG_KEYS = ['og:image', 'og:title', 'og:description', 'og:url'] as const;
+const DEFAULT_TITLE = "Yoseph Design";
+const DEFAULT_DESCRIPTION =
+  "Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by Yoseph Design.";
 
-function setMeta(property: string, content: string) {
-  let el = document.querySelector(`meta[property="${property}"]`);
+function setMetaTag(
+  attr: "property" | "name",
+  key: string,
+  content: string,
+) {
+  let el = document.querySelector(`meta[${attr}="${key}"]`);
   if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute('property', property);
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
     document.head.appendChild(el);
   }
-  el.setAttribute('content', content);
+  el.setAttribute("content", content);
 }
 
-function clearProductMeta() {
-  OG_KEYS.forEach((key) => {
-    const el = document.querySelector(`meta[property="${key}"]`);
-    if (el) el.remove();
-  });
+function removeMetaTag(attr: "property" | "name", key: string) {
+  const el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (el) el.remove();
+}
+
+function applyDefaultMeta() {
+  const baseUrl = getShareBaseUrl() || (typeof window !== "undefined" ? window.location.origin : "");
+  const fallbackImage = baseUrl ? `${baseUrl}/favicon.png` : "/favicon.png";
+  const canonicalUrl = baseUrl ? `${baseUrl}/` : "/";
+
+  document.title = DEFAULT_TITLE;
+  setMetaTag("property", "og:type", "website");
+  setMetaTag("property", "og:site_name", DEFAULT_TITLE);
+  setMetaTag("property", "og:title", DEFAULT_TITLE);
+  setMetaTag("property", "og:description", DEFAULT_DESCRIPTION);
+  setMetaTag("property", "og:image", fallbackImage);
+  setMetaTag("property", "og:url", canonicalUrl);
+
+  setMetaTag("name", "twitter:card", "summary_large_image");
+  setMetaTag("name", "twitter:title", DEFAULT_TITLE);
+  setMetaTag("name", "twitter:description", DEFAULT_DESCRIPTION);
+  setMetaTag("name", "twitter:image", fallbackImage);
+
+  removeMetaTag("property", "product:price:amount");
+  removeMetaTag("property", "product:price:currency");
 }
 
 export function ProductShareMeta() {
   const [searchParams] = useSearchParams();
-  const productId = searchParams.get('product');
+  const productId = searchParams.get("product");
   const { products, loading } = useShop();
 
   useEffect(() => {
-    if (!productId || loading) {
-      if (!productId) clearProductMeta();
+    if (!productId) {
+      applyDefaultMeta();
       return;
     }
+
+    if (loading) return;
+
     const product = products.find((p) => p.id === productId);
-    if (!product) return;
+    if (!product) {
+      applyDefaultMeta();
+      return;
+    }
 
-    const url = typeof window !== 'undefined' ? window.location.href : '';
-    setMeta('og:image', product.image);
-    setMeta('og:title', product.name);
-    setMeta('og:description', product.description);
-    setMeta('og:url', url);
+    const baseUrl = getShareBaseUrl() || (typeof window !== "undefined" ? window.location.origin : "");
+    const title = `${product.name} | ${DEFAULT_TITLE}`;
+    const description =
+      product.description?.trim() ||
+      `Explore ${product.name} at ${DEFAULT_TITLE} — architectural furniture and curated interior pieces.`;
+    const imageUrl =
+      resolveAbsoluteUrl(product.image, baseUrl) ||
+      (baseUrl ? `${baseUrl}/favicon.png` : "/favicon.png");
+    const productUrl =
+      getProductShareUrl(product.id) ||
+      (typeof window !== "undefined" ? window.location.href : "");
 
-    return () => clearProductMeta();
+    document.title = title;
+    setMetaTag("property", "og:type", "product");
+    setMetaTag("property", "og:site_name", DEFAULT_TITLE);
+    setMetaTag("property", "og:title", title);
+    setMetaTag("property", "og:description", description);
+    setMetaTag("property", "og:image", imageUrl);
+    setMetaTag("property", "og:url", productUrl);
+    setMetaTag("property", "product:price:amount", String(product.price));
+    setMetaTag("property", "product:price:currency", "ETB");
+
+    setMetaTag("name", "twitter:card", "summary_large_image");
+    setMetaTag("name", "twitter:title", title);
+    setMetaTag("name", "twitter:description", description);
+    setMetaTag("name", "twitter:image", imageUrl);
+
+    return () => applyDefaultMeta();
   }, [productId, loading, products]);
 
   return null;

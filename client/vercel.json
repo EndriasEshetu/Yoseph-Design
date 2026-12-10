@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "routes": [
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "query",
+          "key": "product"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(bot|crawl|spider|slurp|facebookexternalhit|facebot|meta-externalagent|whatsapp|telegram|twitter|linkedin|discord|slack|pinterest|applebot|embedly|quora|outbrain|vkshare|w3c_validator|skypeuripreview|bitly|flipboard|reddit|google-inspectiontool|bingpreview|preview|bytespider|mastodon|bluesky|opengraph|metatags|iframely|unfurl|linkpreview|curl|wget).*"
+        }
+      ],
+      "dest": "/api/share"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/((?!api/).*)",
+      "dest": "/index.html"
+    }
+  ]
+}

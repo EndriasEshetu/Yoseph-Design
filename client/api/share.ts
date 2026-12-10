@@ -11,21 +11,40 @@ type ShareResponse = {
   send: (body: string) => void;
 };
 
-function getOrigin(req: ShareRequest) {
-  const forwardedProto = Array.isArray(req.headers["x-forwarded-proto"])
-    ? req.headers["x-forwarded-proto"][0]
-    : req.headers["x-forwarded-proto"];
-  const protocol = forwardedProto || "https";
+type ShareProduct = {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  price?: number;
+};
 
-  const forwardedHost = Array.isArray(req.headers["x-forwarded-host"])
-    ? req.headers["x-forwarded-host"][0]
-    : req.headers["x-forwarded-host"];
+const SITE_NAME = "Yoseph Design";
+const DEFAULT_DESCRIPTION =
+  "Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by Yoseph Design.";
 
-  const host = forwardedHost || req.headers.host || "yosephdesign.vercel.app";
+const CRAWLER_UA_REGEX =
+  /(bot|crawl|spider|slurp|facebookexternalhit|facebot|meta-externalagent|whatsapp|telegram|twitter|linkedin|discord|slack|pinterest|applebot|embedly|quora|outbrain|vkshare|w3c_validator|skypeuripreview|bitly|flipboard|reddit|google-inspectiontool|bingpreview|preview|bytespider|mastodon|bluesky|opengraph|metatags|iframely|unfurl|linkpreview|curl|wget)/i;
+
+function getHeaderValue(
+  headers: Record<string, string | string[] | undefined>,
+  name: string,
+): string {
+  const raw = headers[name] ?? headers[name.toLowerCase()];
+  if (Array.isArray(raw)) return raw[0] ?? "";
+  return raw ?? "";
+}
+
+function getOrigin(req: ShareRequest): string {
+  const protocol = getHeaderValue(req.headers, "x-forwarded-proto") || "https";
+  const host =
+    getHeaderValue(req.headers, "x-forwarded-host") ||
+    getHeaderValue(req.headers, "host") ||
+    "yosephdesign.vercel.app";
   return `${protocol}://${host}`;
 }
 
-function escapeHtml(value: string) {
+function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -34,92 +53,190 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-type ShareProduct = {
-  id: string;
-  name: string;
-  description: string;
-  image: string;
-};
+function toAbsoluteUrl(rawUrl: string, origin: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  try {
+    return new URL(trimmed, `${origin.replace(/\/$/, "")}/`).toString();
+  } catch {
+    return "";
+  }
+}
 
-async function getProductFromApi(productId: string): Promise<ShareProduct | null> {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  const apiBase = (env?.VITE_API_URL || env?.API_URL || "").trim().replace(/\/$/, "");
+/**
+ * Telegram and LinkedIn link preview crawlers have poor/no support for WebP/AVIF
+ * in og:image, and WhatsApp drops images over 600 KB. For Cloudinary URLs, request
+ * a JPEG transformation so social crawlers reliably render the product preview.
+ */
+function toCrawlerFriendlyImageUrl(absoluteUrl: string): string {
+  const match = absoluteUrl.match(
+    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/i,
+  );
+  if (!match) return absoluteUrl;
+
+  const [, prefix, rest] = match;
+  const normalizedRest = rest.replace(/\.(webp|avif)(\?.*)?$/i, ".jpg$2");
+  if (/^f_jpg\b/i.test(normalizedRest)) {
+    return `${prefix}${normalizedRest}`;
+  }
+  return `${prefix}f_jpg,q_auto:good,w_1200,c_limit/${normalizedRest}`;
+}
+
+function toShareProduct(item: Record<string, unknown>): ShareProduct | null {
+  const id = String(item.id || "").trim();
+  const name = String(item.name || "").trim();
+  if (!id || !name) return null;
+
+  const description = String(item.description || "").trim();
+  const image = String(item.image || "").trim();
+  const rawPrice = item.price;
+  const price =
+    typeof rawPrice === "number" && Number.isFinite(rawPrice)
+      ? rawPrice
+      : undefined;
+
+  return { id, name, description, image, price };
+}
+
+async function fetchWithTimeout(
+  url: string,
+  timeoutMs = 8000,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getProductFromApi(
+  productId: string,
+): Promise<ShareProduct | null> {
+  const env = (
+    globalThis as { process?: { env?: Record<string, string | undefined> } }
+  ).process?.env;
+  const apiBase = (env?.VITE_API_URL || env?.API_URL || "")
+    .trim()
+    .replace(/\/$/, "");
   if (!apiBase || !productId) return null;
 
   try {
-    const response = await fetch(`${apiBase}/api/products`);
-    if (!response.ok) return null;
+    const singleRes = await fetchWithTimeout(
+      `${apiBase}/api/products/${encodeURIComponent(productId)}`,
+    );
+    if (singleRes.ok) {
+      const data = (await singleRes.json()) as Record<string, unknown>;
+      const parsed = toShareProduct(data);
+      if (parsed) return parsed;
+    }
 
-    const data = (await response.json()) as Array<Record<string, unknown>>;
-    const match = data.find((item) => String(item.id) === productId);
-    if (!match) return null;
+    // Fallback to list endpoint if single lookup failed (e.g. non-ObjectId string ID)
+    if (singleRes.status >= 500 || singleRes.status === 404) {
+      const listRes = await fetchWithTimeout(`${apiBase}/api/products`);
+      if (!listRes.ok) return null;
+      const list = (await listRes.json()) as Array<Record<string, unknown>>;
+      const match = list.find((item) => String(item.id) === productId);
+      return match ? toShareProduct(match) : null;
+    }
 
-    const id = String(match.id || "");
-    const name = String(match.name || "");
-    const description = String(match.description || "");
-    const image = String(match.image || "");
-
-    if (!id || !name || !image) return null;
-    return { id, name, description, image };
+    return null;
   } catch {
     return null;
   }
 }
 
 export default async function handler(req: ShareRequest, res: ShareResponse) {
-  const productId = typeof req.query.product === "string" ? req.query.product : "";
-  const fallbackProduct = PRODUCTS.find((item) => item.id === productId) ?? PRODUCTS[0];
-  const product = (await getProductFromApi(productId)) ?? fallbackProduct;
+  const rawProductParam = Array.isArray(req.query.product)
+    ? req.query.product[0]
+    : req.query.product;
+  const productId =
+    typeof rawProductParam === "string" ? rawProductParam.trim() : "";
+
   const origin = getOrigin(req);
-  const appUrl = `${origin}/?product=${encodeURIComponent(product.id)}`;
-  const shareUrl = `${origin}/api/share?product=${encodeURIComponent(product.id)}`;
-  const title = `${product.name} | Yoseph Design`;
-  const description = product.description;
+  const fallbackStatic = productId
+    ? PRODUCTS.find((item) => item.id === productId) ?? null
+    : null;
+  const product = productId
+    ? (await getProductFromApi(productId)) ?? fallbackStatic
+    : null;
+
+  const appUrl = product
+    ? `${origin}/?product=${encodeURIComponent(product.id)}`
+    : productId
+      ? `${origin}/?product=${encodeURIComponent(productId)}`
+      : `${origin}/`;
+
+  const userAgent = getHeaderValue(req.headers, "user-agent");
+  const isCrawler = CRAWLER_UA_REGEX.test(userAgent);
+
+  // If a human browser navigates directly to /api/share?product=..., redirect immediately.
+  if (!isCrawler) {
+    res.setHeader("Location", appUrl);
+    res.setHeader("Cache-Control", "no-store");
+    res.status(302).send("");
+    return;
+  }
+
+  const fallbackImage = `${origin}/favicon.png`;
+  const title = product ? `${product.name} | ${SITE_NAME}` : SITE_NAME;
+  const description = product
+    ? product.description?.trim() ||
+      `Explore ${product.name} at ${SITE_NAME} — architectural furniture and bespoke interior pieces.`
+    : DEFAULT_DESCRIPTION;
+  const rawAbsoluteImage =
+    (product?.image ? toAbsoluteUrl(product.image, origin) : "") ||
+    fallbackImage;
+  const resolvedImage = toCrawlerFriendlyImageUrl(rawAbsoluteImage);
+  const ogType = product ? "product" : "website";
+  const ogUrl = product
+    ? `${origin}/?product=${encodeURIComponent(product.id)}`
+    : `${origin}/`;
+  const imageAlt = product ? product.name : SITE_NAME;
+
+  const priceMeta =
+    product && typeof product.price === "number"
+      ? `\n    <meta property="product:price:amount" content="${escapeHtml(String(product.price))}" />\n    <meta property="product:price:currency" content="ETB" />`
+      : "";
+
+  const secureImageMeta = resolvedImage.startsWith("https://")
+    ? `\n    <meta property="og:image:secure_url" content="${escapeHtml(resolvedImage)}" />`
+    : "";
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
+  res.setHeader("Vary", "User-Agent");
 
   res.status(200).send(`<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta property="og:type" content="product" />
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <link rel="canonical" href="${escapeHtml(ogUrl)}" />
+    <meta property="og:type" content="${escapeHtml(ogType)}" />
+    <meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:image" content="${escapeHtml(product.image)}" />
-    <meta property="og:image:secure_url" content="${escapeHtml(product.image)}" />
-    <meta property="og:url" content="${escapeHtml(shareUrl)}" />
+    <meta property="og:image" content="${escapeHtml(resolvedImage)}" />${secureImageMeta}
+    <meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />
+    <meta property="og:url" content="${escapeHtml(ogUrl)}" />${priceMeta}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <meta name="twitter:image" content="${escapeHtml(product.image)}" />
-    <title>${escapeHtml(title)}</title>
-    <meta http-equiv="refresh" content="2;url=${escapeHtml(appUrl)}" />
-    <style>
-      body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #fff; color: #111; }
-      .wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-      .card { max-width: 560px; width: 100%; border: 1px solid #e5e5e5; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.08); }
-      img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-      .content { padding: 20px; }
-      .eyebrow { text-transform: uppercase; letter-spacing: .24em; font-size: 11px; color: #888; margin-bottom: 8px; }
-      h1 { font-size: 28px; line-height: 1.1; margin: 0 0 10px; }
-      p { margin: 0 0 16px; color: #555; line-height: 1.5; }
-      a { display: inline-block; background: #d97706; color: #fff; text-decoration: none; padding: 12px 16px; border-radius: 999px; font-weight: 600; }
-    </style>
+    <meta name="twitter:image" content="${escapeHtml(resolvedImage)}" />
+    <meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />
   </head>
   <body>
-    <div class="wrap">
-      <div class="card">
-        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />
-        <div class="content">
-          <div class="eyebrow">Yoseph Design</div>
-          <h1>${escapeHtml(product.name)}</h1>
-          <p>${escapeHtml(description)}</p>
-          <a href="${escapeHtml(appUrl)}">View product</a>
-        </div>
-      </div>
-    </div>
+    <main>
+      <h1>${escapeHtml(product ? product.name : SITE_NAME)}</h1>
+      <p>${escapeHtml(description)}</p>
+      <img src="${escapeHtml(resolvedImage)}" alt="${escapeHtml(imageAlt)}" />
+      <p><a href="${escapeHtml(appUrl)}">View in Yoseph Design</a></p>
+    </main>
   </body>
 </html>`);
 }
