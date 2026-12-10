@@ -3,6 +3,8 @@ import crypto from "crypto";
 import dns from "dns/promises";
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import multer from "multer";
 import mongoose from "mongoose";
 import { Resend } from "resend";
@@ -50,6 +52,13 @@ import { ClientModelAccess } from "./models/ClientModelAccess.js";
 const app = express();
 const PORT = process.env.PORT ?? 4000;
 
+app.disable("x-powered-by");
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
+app.use(helmet());
+
 const devOrigins =
   process.env.NODE_ENV !== "production"
     ? [
@@ -80,7 +89,39 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
+
+function createLimiter(windowMs: number, max: number) {
+  return rateLimit({
+    windowMs,
+    max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res
+        .status(429)
+        .json({ error: "Too many requests, please try again later." });
+    },
+  });
+}
+
+const apiLimiter = createLimiter(15 * 60 * 1000, 300);
+const adminLoginLimiter = createLimiter(15 * 60 * 1000, 10);
+const clientLoginLimiter = createLimiter(15 * 60 * 1000, 10);
+const registerLimiter = createLimiter(60 * 60 * 1000, 5);
+const contactLimiter = createLimiter(60 * 60 * 1000, 5);
+const newsletterLimiter = createLimiter(60 * 60 * 1000, 5);
+const orderLimiter = createLimiter(60 * 60 * 1000, 20);
+
+app.use("/api", apiLimiter);
+
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, uptime: process.uptime() });
+});
+
+function createBadRequestError(message: string): Error & { status: number } {
+  return Object.assign(new Error(message), { status: 400 });
+}
 
 // Cloudinary configuration
 cloudinary.config({
@@ -101,7 +142,7 @@ const upload = multer({
     if (file.mimetype.startsWith("image/")) {
       cb(null, true);
     } else {
-      cb(new Error("Only image files are allowed"));
+      cb(createBadRequestError("Only image files are allowed"));
     }
   },
 });
@@ -117,7 +158,7 @@ const pdfUpload = multer({
     if (file.mimetype === "application/pdf") {
       cb(null, true);
     } else {
-      cb(new Error("Only PDF files are allowed"));
+      cb(createBadRequestError("Only PDF files are allowed"));
     }
   },
 });
@@ -145,7 +186,7 @@ const modelUpload = multer({
     const allowedExts = MODEL_FILE_EXTENSIONS[format];
 
     if (!allowedExts) {
-      cb(new Error("Unsupported model format"));
+      cb(createBadRequestError("Unsupported model format"));
       return;
     }
 
@@ -153,7 +194,7 @@ const modelUpload = multer({
     const isAllowed = allowedExts.some((ext) => lower.endsWith(ext));
     if (!isAllowed) {
       cb(
-        new Error(
+        createBadRequestError(
           `Invalid file extension for ${format}. Expected ${allowedExts.join(
             ", ",
           )}`,
@@ -331,7 +372,7 @@ function verifyAdminToken(token: string): AdminAuthPayload | null {
   return payload;
 }
 
-app.post("/api/auth/login", async (req, res) => {
+app.post("/api/auth/login", adminLoginLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body ?? {};
     if (typeof email !== "string" || typeof password !== "string") {
@@ -355,8 +396,8 @@ app.post("/api/auth/login", async (req, res) => {
       token,
       user: { id: admin.id, email: admin.email, role: "admin" },
     });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
@@ -393,8 +434,8 @@ async function requireAdmin(
 
     req.adminUser = { id: String(admin._id), email: admin.email };
     next();
-  } catch (err: any) {
-    return res.status(500).json({ error: err.message });
+  } catch (err) {
+    return next(err);
   }
 }
 
@@ -485,7 +526,7 @@ function requireClient(
   next();
 }
 
-app.post("/api/client/auth/register", async (req, res) => {
+app.post("/api/client/auth/register", registerLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body ?? {};
     if (typeof email !== "string" || typeof password !== "string") {
@@ -520,12 +561,12 @@ app.post("/api/client/auth/register", async (req, res) => {
       token,
       user: { id: String(user.id), email: user.email, role: "client" },
     });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.post("/api/client/auth/login", async (req, res) => {
+app.post("/api/client/auth/login", clientLoginLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body ?? {};
     if (typeof email !== "string" || typeof password !== "string") {
@@ -546,15 +587,15 @@ app.post("/api/client/auth/login", async (req, res) => {
       token,
       user: { id: String(user.id), email: user.email, role: "client" },
     });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
 app.get(
   "/api/client/auth/me",
   requireClient,
-  async (req: ClientRequest, res) => {
+  async (req: ClientRequest, res, next) => {
     try {
       const clientUser = req.clientUser;
       if (!clientUser) {
@@ -569,27 +610,27 @@ app.get(
       res.json({
         user: { id: String(user.id), email: user.email, role: "client" },
       });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
+    } catch (err) {
+      next(err);
     }
   },
 );
 
 // --- Settings endpoints (admin only) ---
 
-app.get("/api/settings/profile", requireAdmin, async (_req, res) => {
+app.get("/api/settings/profile", requireAdmin, async (_req, res, next) => {
   try {
     const admin = await AdminSettings.findOne();
     if (!admin) {
       return res.status(401).json({ error: "Unauthorized" });
     }
     res.json({ email: admin.email });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.put("/api/settings/profile", requireAdmin, async (req, res) => {
+app.put("/api/settings/profile", requireAdmin, async (req, res, next) => {
   try {
     const { email } = req.body ?? {};
     if (typeof email !== "string" || !email.trim()) {
@@ -609,12 +650,12 @@ app.put("/api/settings/profile", requireAdmin, async (req, res) => {
     await admin.save();
 
     res.json({ email: admin.email });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.put("/api/settings/password", requireAdmin, async (req, res) => {
+app.put("/api/settings/password", requireAdmin, async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body ?? {};
     if (
@@ -650,12 +691,12 @@ app.put("/api/settings/password", requireAdmin, async (req, res) => {
     });
 
     res.json({ message: "Password updated successfully", token });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.get("/api/settings/services", requireAdmin, async (_req, res) => {
+app.get("/api/settings/services", requireAdmin, async (_req, res, next) => {
   try {
     const services = {
       mongodb: { connected: true },
@@ -670,8 +711,8 @@ app.get("/api/settings/services", requireAdmin, async (_req, res) => {
       },
     };
     res.json(services);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
@@ -680,7 +721,7 @@ app.post(
   "/api/upload",
   requireAdmin,
   upload.single("image"),
-  async (req, res) => {
+  async (req, res, next) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No image file provided" });
@@ -690,10 +731,8 @@ app.post(
         !process.env.CLOUDINARY_CLOUD_NAME ||
         process.env.CLOUDINARY_CLOUD_NAME === "your_cloud_name"
       ) {
-        return res.status(500).json({
-          error: "Cloudinary not configured",
-          message: "Please set up Cloudinary credentials in server/.env file",
-        });
+        console.error("Upload failed: Cloudinary is not configured");
+        return res.status(500).json({ error: "Media upload service is not configured" });
       }
 
       const result = await new Promise<any>((resolve, reject) => {
@@ -719,9 +758,8 @@ app.post(
         url: result.secure_url,
         public_id: result.public_id,
       });
-    } catch (error: any) {
-      console.error("Upload error:", error);
-      res.status(500).json({ error: "Upload failed", message: error.message });
+    } catch (error) {
+      next(error);
     }
   },
 );
@@ -731,7 +769,7 @@ app.post(
   "/api/upload-pdf",
   requireAdmin,
   pdfUpload.single("pdf"),
-  async (req, res) => {
+  async (req, res, next) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No PDF file provided" });
@@ -741,10 +779,8 @@ app.post(
         !process.env.CLOUDINARY_CLOUD_NAME ||
         process.env.CLOUDINARY_CLOUD_NAME === "your_cloud_name"
       ) {
-        return res.status(500).json({
-          error: "Cloudinary not configured",
-          message: "Please set up Cloudinary credentials in server/.env file",
-        });
+        console.error("PDF upload failed: Cloudinary is not configured");
+        return res.status(500).json({ error: "Media upload service is not configured" });
       }
 
       const result = await new Promise<any>((resolve, reject) => {
@@ -765,11 +801,8 @@ app.post(
         url: result.secure_url,
         public_id: result.public_id,
       });
-    } catch (error: any) {
-      console.error("PDF upload error:", error);
-      res
-        .status(500)
-        .json({ error: "PDF upload failed", message: error.message });
+    } catch (error) {
+      next(error);
     }
   },
 );
@@ -779,7 +812,7 @@ app.post(
   "/api/upload-model-file/:format",
   requireAdmin,
   modelUpload.single("file"),
-  async (req, res) => {
+  async (req, res, next) => {
     try {
       const format = String(req.params.format ?? "")
         .trim()
@@ -798,10 +831,8 @@ app.post(
         !process.env.CLOUDINARY_CLOUD_NAME ||
         process.env.CLOUDINARY_CLOUD_NAME === "your_cloud_name"
       ) {
-        return res.status(500).json({
-          error: "Cloudinary not configured",
-          message: "Please set up Cloudinary credentials in server/.env file",
-        });
+        console.error("Model upload failed: Cloudinary is not configured");
+        return res.status(500).json({ error: "Media upload service is not configured" });
       }
 
       const baseName = req.file.originalname
@@ -833,76 +864,72 @@ app.post(
         url: result.secure_url,
         public_id: result.public_id,
       });
-    } catch (error: any) {
-      console.error("Model upload error:", error);
-      res.status(500).json({
-        error: "Model upload failed",
-        message: error.message,
-      });
+    } catch (error) {
+      next(error);
     }
   },
 );
 
 // Products (public read; admin write)
-app.get("/api/products", async (_req, res) => {
+app.get("/api/products", async (_req, res, next) => {
   try {
     res.json(await getProducts());
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.get("/api/products/:id", async (req, res) => {
+app.get("/api/products/:id", async (req, res, next) => {
   try {
     const p = await getProductById(req.params.id);
     if (!p) return res.status(404).json({ error: "Not found" });
     res.json(p);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.post("/api/products", requireAdmin, async (req, res) => {
+app.post("/api/products", requireAdmin, async (req, res, next) => {
   try {
     const body = req.body as Omit<ProductDoc, "id">;
     const created = await addProduct(body);
     void notifySubscribersAboutProduct(created);
     res.status(201).json(created);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.put("/api/products/:id", requireAdmin, async (req, res) => {
+app.put("/api/products/:id", requireAdmin, async (req, res, next) => {
   try {
     const updated = await updateProduct(req.params.id, req.body);
     if (!updated) return res.status(404).json({ error: "Not found" });
     res.json(updated);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.delete("/api/products/:id", requireAdmin, async (req, res) => {
+app.delete("/api/products/:id", requireAdmin, async (req, res, next) => {
   try {
     const ok = await deleteProduct(req.params.id);
     if (!ok) return res.status(404).json({ error: "Not found" });
     res.status(204).send();
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
 // Orders (client create; admin read/update)
-app.get("/api/orders", requireAdmin, async (_req, res) => {
+app.get("/api/orders", requireAdmin, async (_req, res, next) => {
   try {
     res.json(await getOrders());
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.post("/api/orders", async (req, res) => {
+app.post("/api/orders", orderLimiter, async (req, res, next) => {
   try {
     const body = req.body as Omit<OrderDoc, "id" | "date">;
     const token = req.headers.authorization?.replace(/^Bearer\s+/i, "").trim();
@@ -912,23 +939,23 @@ app.post("/api/orders", async (req, res) => {
       userId: payload?.userId,
     });
     res.status(201).json(created);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.put("/api/orders/:id/status", requireAdmin, async (req, res) => {
+app.put("/api/orders/:id/status", requireAdmin, async (req, res, next) => {
   try {
     const { status } = req.body as { status: OrderStatus };
     const updated = await updateOrderStatus(req.params.id, status);
     if (!updated) return res.status(404).json({ error: "Not found" });
     res.json(updated);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.get("/api/admin/client-access/users", requireAdmin, async (_req, res) => {
+app.get("/api/admin/client-access/users", requireAdmin, async (_req, res, next) => {
   try {
     const users = await ClientUser.find().sort({ createdAt: -1 });
 
@@ -999,15 +1026,15 @@ app.get("/api/admin/client-access/users", requireAdmin, async (_req, res) => {
     });
 
     res.json(payload);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
 app.put(
   "/api/admin/client-access/users/:userId/models/:productId",
   requireAdmin,
-  async (req: AdminRequest, res) => {
+  async (req: AdminRequest, res, next) => {
     try {
       const { userId, productId } = req.params;
       const { allowed } = req.body as { allowed?: boolean };
@@ -1047,8 +1074,8 @@ app.put(
       );
 
       return res.json({ userId, productId, allowed: true });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
+    } catch (err) {
+      next(err);
     }
   },
 );
@@ -1056,7 +1083,7 @@ app.put(
 app.get(
   "/api/models/:productId/download",
   requireClient,
-  async (req: ClientRequest, res) => {
+  async (req: ClientRequest, res, next) => {
     try {
       const clientUser = req.clientUser;
       const productId = req.params.productId;
@@ -1113,8 +1140,8 @@ app.get(
         format,
         url: matchedFile.url,
       });
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
+    } catch (err) {
+      next(err);
     }
   },
 );
@@ -1208,7 +1235,7 @@ async function verifyEmailDomain(email: string): Promise<boolean> {
   }
 }
 
-app.post("/api/contact", async (req, res) => {
+app.post("/api/contact", contactLimiter, async (req, res, next) => {
   try {
     const { name, email, phone, category, message } = req.body ?? {};
     if (
@@ -1264,20 +1291,20 @@ app.post("/api/contact", async (req, res) => {
 
     const created = await createContactMessage(trimmed);
     res.status(201).json(created);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.get("/api/contact-messages", requireAdmin, async (_req, res) => {
+app.get("/api/contact-messages", requireAdmin, async (_req, res, next) => {
   try {
     res.json(await getContactMessages());
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.patch("/api/contact-messages/:id", requireAdmin, async (req, res) => {
+app.patch("/api/contact-messages/:id", requireAdmin, async (req, res, next) => {
   try {
     const { status } = req.body as { status?: ContactMessageStatus };
     const allowed: ContactMessageStatus[] = ["new", "read", "archived"];
@@ -1287,32 +1314,32 @@ app.patch("/api/contact-messages/:id", requireAdmin, async (req, res) => {
     const updated = await updateContactMessageStatus(req.params.id, status);
     if (!updated) return res.status(404).json({ error: "Not found" });
     res.json(updated);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.delete("/api/contact-messages/:id", requireAdmin, async (req, res) => {
+app.delete("/api/contact-messages/:id", requireAdmin, async (req, res, next) => {
   try {
     const ok = await deleteContactMessage(req.params.id);
     if (!ok) return res.status(404).json({ error: "Not found" });
     res.status(204).send();
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
 // Dashboard stats (admin only)
-app.get("/api/dashboard-stats", requireAdmin, async (_req, res) => {
+app.get("/api/dashboard-stats", requireAdmin, async (_req, res, next) => {
   try {
     res.json(await getDashboardStats());
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
 // Newsletter (public subscribe; admin list)
-app.post("/api/newsletter", async (req, res) => {
+app.post("/api/newsletter", newsletterLimiter, async (req, res, next) => {
   try {
     const { email } = req.body ?? {};
     if (typeof email !== "string" || !email.trim()) {
@@ -1338,30 +1365,30 @@ app.post("/api/newsletter", async (req, res) => {
 
     const created = await subscribeNewsletter(trimmedEmail);
     res.status(201).json(created);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.get("/api/newsletter", requireAdmin, async (_req, res) => {
+app.get("/api/newsletter", requireAdmin, async (_req, res, next) => {
   try {
     res.json(await getNewsletterSubscribers());
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.delete("/api/newsletter/:id", requireAdmin, async (req, res) => {
+app.delete("/api/newsletter/:id", requireAdmin, async (req, res, next) => {
   try {
     const ok = await deleteNewsletterSubscriber(req.params.id);
     if (!ok) return res.status(404).json({ error: "Subscriber not found" });
     res.status(204).send();
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.post("/api/newsletter/bulk-delete", requireAdmin, async (req, res) => {
+app.post("/api/newsletter/bulk-delete", requireAdmin, async (req, res, next) => {
   try {
     const { ids } = req.body as { ids?: string[] };
     if (!Array.isArray(ids) || ids.length === 0) {
@@ -1370,59 +1397,95 @@ app.post("/api/newsletter/bulk-delete", requireAdmin, async (req, res) => {
 
     const deletedCount = await deleteNewsletterSubscribersByIds(ids);
     res.json({ deletedCount });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
 // Studio models (public read; admin write)
-app.get("/api/studio-models", async (_req, res) => {
+app.get("/api/studio-models", async (_req, res, next) => {
   try {
     res.json(await getStudioModels());
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.get("/api/studio-models/:id", async (req, res) => {
+app.get("/api/studio-models/:id", async (req, res, next) => {
   try {
     const m = await getStudioModelById(req.params.id);
     if (!m) return res.status(404).json({ error: "Not found" });
     res.json(m);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.post("/api/studio-models", requireAdmin, async (req, res) => {
+app.post("/api/studio-models", requireAdmin, async (req, res, next) => {
   try {
     const body = req.body as Omit<StudioModelDoc, "id">;
     const created = await addStudioModel(body);
     res.status(201).json(created);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.put("/api/studio-models/:id", requireAdmin, async (req, res) => {
+app.put("/api/studio-models/:id", requireAdmin, async (req, res, next) => {
   try {
     const updated = await updateStudioModel(req.params.id, req.body);
     if (!updated) return res.status(404).json({ error: "Not found" });
     res.json(updated);
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
 
-app.delete("/api/studio-models/:id", requireAdmin, async (req, res) => {
+app.delete("/api/studio-models/:id", requireAdmin, async (req, res, next) => {
   try {
     const ok = await deleteStudioModel(req.params.id);
     if (!ok) return res.status(404).json({ error: "Not found" });
     res.status(204).send();
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
+  } catch (err) {
+    next(err);
   }
 });
+
+// Centralized error handler (must be registered after all routes)
+app.use(
+  (
+    err: any,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    if (res.headersSent) {
+      return;
+    }
+
+    if (err instanceof multer.MulterError) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ error: "File too large" });
+      }
+      return res.status(400).json({ error: err.message });
+    }
+
+    if (err?.type === "entity.parse.failed") {
+      return res.status(400).json({ error: "Invalid JSON payload" });
+    }
+
+    if (err?.type === "entity.too.large" || err?.status === 413) {
+      return res.status(413).json({ error: "Request payload too large" });
+    }
+
+    if (err?.status === 400) {
+      return res.status(400).json({ error: err.message || "Bad request" });
+    }
+
+    console.error("Unhandled error:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  },
+);
 
 // Connect to MongoDB then start server
 connectDB()
