@@ -137,9 +137,7 @@ const modelUpload = multer({
   },
 });
 
-// Admin auth — credentials stored in MongoDB with hardcoded fallback
-const DEFAULT_ADMIN_EMAIL = "admin@example.com";
-const DEFAULT_ADMIN_PASSWORD = "admin123";
+// Admin auth — credentials stored in MongoDB (created via `npm run create-admin -w server`)
 const ADMIN_TOKEN_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
 const rawAdminTokenSecret = process.env.ADMIN_TOKEN_SECRET ?? "";
 if (
@@ -155,19 +153,6 @@ const ADMIN_TOKEN_SECRET =
   rawAdminTokenSecret || "dev-only-admin-token-secret-change-me";
 const CLIENT_TOKEN_SECRET =
   process.env.CLIENT_TOKEN_SECRET ?? "fallback-client-secret-change-me";
-
-async function getOrCreateAdmin() {
-  let admin = await AdminSettings.findOne();
-  if (!admin) {
-    const { hash, salt } = hashPassword(DEFAULT_ADMIN_PASSWORD);
-    admin = await AdminSettings.create({
-      email: DEFAULT_ADMIN_EMAIL,
-      passwordHash: hash,
-      passwordSalt: salt,
-    });
-  }
-  return admin;
-}
 
 type AdminAuthPayload = {
   role: "admin";
@@ -324,8 +309,9 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
-    const admin = await getOrCreateAdmin();
+    const admin = await AdminSettings.findOne();
     if (
+      !admin ||
       email.trim().toLowerCase() !== admin.email ||
       !verifyPassword(password, admin.passwordHash, admin.passwordSalt)
     ) {
@@ -564,7 +550,10 @@ app.get(
 
 app.get("/api/settings/profile", requireAdmin, async (_req, res) => {
   try {
-    const admin = await getOrCreateAdmin();
+    const admin = await AdminSettings.findOne();
+    if (!admin) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
     res.json({ email: admin.email });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -583,7 +572,10 @@ app.put("/api/settings/profile", requireAdmin, async (req, res) => {
       return res.status(400).json({ error: "Invalid email format" });
     }
 
-    const admin = await getOrCreateAdmin();
+    const admin = await AdminSettings.findOne();
+    if (!admin) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
     admin.email = trimmed;
     await admin.save();
 
@@ -610,8 +602,9 @@ app.put("/api/settings/password", requireAdmin, async (req, res) => {
         .json({ error: "New password must be at least 6 characters" });
     }
 
-    const admin = await getOrCreateAdmin();
+    const admin = await AdminSettings.findOne();
     if (
+      !admin ||
       !verifyPassword(currentPassword, admin.passwordHash, admin.passwordSalt)
     ) {
       return res.status(400).json({ error: "Current password is incorrect" });
