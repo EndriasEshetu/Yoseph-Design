@@ -20,6 +20,30 @@ function App() {
   const { token, logout } = useAdminAuthStore();
 
   useEffect(() => {
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (...args: Parameters<typeof window.fetch>) => {
+      const res = await originalFetch(...args);
+      if (res.status === 401) {
+        const input = args[0];
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof Request
+              ? input.url
+              : input.toString();
+        if (url.startsWith(API_URL) && !url.endsWith("/api/auth/login")) {
+          useAdminAuthStore.getState().logout();
+        }
+      }
+      return res;
+    };
+
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, []);
+
+  useEffect(() => {
     const validateToken = async () => {
       if (!token) return;
 

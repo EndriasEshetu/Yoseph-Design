@@ -4,6 +4,7 @@ import dns from "dns/promises";
 import express from "express";
 import cors from "cors";
 import multer from "multer";
+import mongoose from "mongoose";
 import { Resend } from "resend";
 import { v2 as cloudinary } from "cloudinary";
 import { connectDB } from "./db.js";
@@ -139,8 +140,19 @@ const modelUpload = multer({
 // Admin auth — credentials stored in MongoDB with hardcoded fallback
 const DEFAULT_ADMIN_EMAIL = "admin@example.com";
 const DEFAULT_ADMIN_PASSWORD = "admin123";
-const TOKEN_SECRET =
-  process.env.TOKEN_SECRET ?? "fallback-token-secret-change-me";
+const ADMIN_TOKEN_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
+const rawAdminTokenSecret = process.env.ADMIN_TOKEN_SECRET ?? "";
+if (
+  process.env.NODE_ENV === "production" &&
+  rawAdminTokenSecret.length < 32
+) {
+  console.error(
+    "ADMIN_TOKEN_SECRET must be set and at least 32 characters in production.",
+  );
+  process.exit(1);
+}
+const ADMIN_TOKEN_SECRET =
+  rawAdminTokenSecret || "dev-only-admin-token-secret-change-me";
 const CLIENT_TOKEN_SECRET =
   process.env.CLIENT_TOKEN_SECRET ?? "fallback-client-secret-change-me";
 
@@ -157,16 +169,43 @@ async function getOrCreateAdmin() {
   return admin;
 }
 
-function createAdminToken(email: string): string {
-  const payload = `${email}:admin:${Date.now()}`;
-  return (
-    "admin-" +
-    crypto.createHmac("sha256", TOKEN_SECRET).update(payload).digest("hex")
-  );
+type AdminAuthPayload = {
+  role: "admin";
+  sub: string;
+  iat: number;
+  exp: number;
+  pwv: string;
+};
+
+type AdminRequest = express.Request & {
+  adminUser?: { id: string; email: string };
+};
+
+function getPasswordVersion(passwordSalt: string): string {
+  return crypto.createHash("sha256").update(passwordSalt).digest("hex");
 }
 
-let _cachedToken: string | null = null;
-let _cachedTokenEmail: string | null = null;
+function createAdminToken(admin: {
+  id: string;
+  passwordSalt: string;
+}): string {
+  const iat = Date.now();
+  const payload: AdminAuthPayload = {
+    role: "admin",
+    sub: admin.id,
+    iat,
+    exp: iat + ADMIN_TOKEN_TTL_MS,
+    pwv: getPasswordVersion(admin.passwordSalt),
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload)).toString(
+    "base64url",
+  );
+  const signature = crypto
+    .createHmac("sha256", ADMIN_TOKEN_SECRET)
+    .update(encodedPayload)
+    .digest("hex");
+  return `admin-${encodedPayload}.${signature}`;
+}
 
 type ClientAuthPayload = {
   userId: string;
@@ -232,10 +271,50 @@ function verifyClientToken(token: string): ClientAuthPayload | null {
   return payload;
 }
 
-function isValidAdminToken(token: string): boolean {
-  if (!token || !token.startsWith("admin-")) return false;
-  if (_cachedToken && token === _cachedToken) return true;
-  return false;
+function verifyAdminToken(token: string): AdminAuthPayload | null {
+  if (!token || !token.startsWith("admin-")) return null;
+  const raw = token.slice("admin-".length);
+  const dot = raw.lastIndexOf(".");
+  if (dot <= 0) return null;
+
+  const encodedPayload = raw.slice(0, dot);
+  const signature = raw.slice(dot + 1);
+
+  const expected = crypto
+    .createHmac("sha256", ADMIN_TOKEN_SECRET)
+    .update(encodedPayload)
+    .digest("hex");
+
+  if (signature.length !== expected.length) return null;
+  try {
+    const sigBuf = Buffer.from(signature, "hex");
+    const expectedBuf = Buffer.from(expected, "hex");
+    if (
+      sigBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(sigBuf, expectedBuf)
+    ) {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+
+  const decoded = Buffer.from(encodedPayload, "base64url").toString("utf8");
+  const payload = safeJsonParse<AdminAuthPayload>(decoded);
+  if (
+    !payload ||
+    payload.role !== "admin" ||
+    typeof payload.sub !== "string" ||
+    !payload.sub ||
+    typeof payload.iat !== "number" ||
+    typeof payload.exp !== "number" ||
+    typeof payload.pwv !== "string" ||
+    !payload.pwv
+  ) {
+    return null;
+  }
+  if (payload.exp <= Date.now()) return null;
+  return payload;
 }
 
 app.post("/api/auth/login", async (req, res) => {
@@ -253,9 +332,10 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
-    const token = createAdminToken(admin.email);
-    _cachedToken = token;
-    _cachedTokenEmail = admin.email;
+    const token = createAdminToken({
+      id: String(admin._id),
+      passwordSalt: admin.passwordSalt,
+    });
     return res.json({
       token,
       user: { id: admin.id, email: admin.email, role: "admin" },
@@ -265,16 +345,42 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-function requireAdmin(
-  req: express.Request,
+async function requireAdmin(
+  req: AdminRequest,
   res: express.Response,
   next: express.NextFunction,
 ) {
-  const token = req.headers.authorization?.replace(/^Bearer\s+/i, "").trim();
-  if (!token || !isValidAdminToken(token)) {
-    return res.status(401).json({ error: "Unauthorized" });
+  try {
+    const token = req.headers.authorization?.replace(/^Bearer\s+/i, "").trim();
+    if (!token) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const payload = verifyAdminToken(token);
+    if (!payload || !mongoose.isValidObjectId(payload.sub)) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const admin = await AdminSettings.findById(payload.sub);
+    if (!admin) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const expectedPwv = getPasswordVersion(admin.passwordSalt);
+    const pwvBuf = Buffer.from(payload.pwv, "utf8");
+    const expectedPwvBuf = Buffer.from(expectedPwv, "utf8");
+    if (
+      pwvBuf.length !== expectedPwvBuf.length ||
+      !crypto.timingSafeEqual(pwvBuf, expectedPwvBuf)
+    ) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    req.adminUser = { id: String(admin._id), email: admin.email };
+    next();
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
   }
-  next();
 }
 
 async function sendProductAnnouncement(email: string, product: ProductDoc) {
@@ -481,7 +587,6 @@ app.put("/api/settings/profile", requireAdmin, async (req, res) => {
     admin.email = trimmed;
     await admin.save();
 
-    _cachedTokenEmail = trimmed;
     res.json({ email: admin.email });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -517,9 +622,10 @@ app.put("/api/settings/password", requireAdmin, async (req, res) => {
     admin.passwordSalt = salt;
     await admin.save();
 
-    const token = createAdminToken(admin.email);
-    _cachedToken = token;
-    _cachedTokenEmail = admin.email;
+    const token = createAdminToken({
+      id: String(admin._id),
+      passwordSalt: admin.passwordSalt,
+    });
 
     res.json({ message: "Password updated successfully", token });
   } catch (err: any) {
@@ -879,7 +985,7 @@ app.get("/api/admin/client-access/users", requireAdmin, async (_req, res) => {
 app.put(
   "/api/admin/client-access/users/:userId/models/:productId",
   requireAdmin,
-  async (req, res) => {
+  async (req: AdminRequest, res) => {
     try {
       const { userId, productId } = req.params;
       const { allowed } = req.body as { allowed?: boolean };
@@ -911,7 +1017,7 @@ app.put(
         });
       }
 
-      const adminEmail = _cachedTokenEmail ?? "admin";
+      const adminEmail = req.adminUser?.email ?? "admin";
       await ClientModelAccess.findOneAndUpdate(
         { userId, productId },
         { userId, productId, grantedBy: adminEmail },
