@@ -50,7 +50,36 @@ import { ClientModelAccess } from "./models/ClientModelAccess.js";
 const app = express();
 const PORT = process.env.PORT ?? 4000;
 
-app.use(cors({ origin: true }));
+const devOrigins =
+  process.env.NODE_ENV !== "production"
+    ? [
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://localhost:5173",
+        "http://localhost:5174",
+      ]
+    : [];
+
+const envOrigins = (process.env.ALLOWED_ORIGINS ?? "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+const allowedOrigins = new Set<string>([...envOrigins, ...devOrigins]);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
+      const normalizedOrigin = origin.trim().replace(/\/+$/, "");
+      return callback(null, allowedOrigins.has(normalizedOrigin));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use(express.json());
 
 // Cloudinary configuration
