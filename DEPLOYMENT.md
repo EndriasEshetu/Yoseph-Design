@@ -37,6 +37,10 @@ Set these in the Render service dashboard; `render.yaml` intentionally contains 
 
 `PORT` is assigned by Render. `NODE_VERSION` is controlled by `.node-version`, not a dashboard secret.
 
+### MongoDB index updates
+
+The server disables Mongoose `autoIndex` in production so deployments do not trigger index builds automatically at startup. After deploying a schema change that adds or changes indexes, run `npm run create-indexes -w server` once with the production `MONGODB_URI` set. The script calls `createIndexes()` for the server models; unlike `syncIndexes()`, it adds declared indexes without dropping indexes that may be managed separately. Review index build impact and ensure a current backup exists before running it.
+
 ## 3. Deploy the storefront to Vercel
 
 1. Create a Vercel project for this repository and set its Root Directory to `client`, so Vercel uses `client/vercel.json` and deploys `client/api/share.ts`.

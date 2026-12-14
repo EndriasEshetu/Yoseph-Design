@@ -7,6 +7,8 @@ export async function connectDB(): Promise<void> {
       "MONGODB_URI is not set. Add it to your .env file or Render environment variables."
     );
   }
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    autoIndex: process.env.NODE_ENV !== "production",
+  });
   console.log("Connected to MongoDB Atlas");
 }

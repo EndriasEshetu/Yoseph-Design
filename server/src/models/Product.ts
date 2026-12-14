@@ -51,4 +51,7 @@ const ProductSchema = new Schema<IProduct>(
   }
 );
 
+ProductSchema.index({ category: 1 });
+ProductSchema.index({ createdAt: -1 });
+
 export const Product = mongoose.model<IProduct>("Product", ProductSchema);
