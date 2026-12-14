@@ -41,8 +41,10 @@ import {
 import { toast } from "sonner";
 import { API_URL } from "../../config";
 import { useAdminAuthStore } from "../../store/adminAuthStore";
+import { Progress } from "../ui/progress";
 
 const MODEL_FORMATS = ["RVT", "FBX", "OBJ", "SKP", "3DS", "DWG"] as const;
+const MAX_CLOUDINARY_SINGLE_UPLOAD_SIZE = 100 * 1000 * 1000;
 
 const FORMAT_DESC: Record<string, string> = {
   RVT: "Revit — BIM & documentation",
@@ -59,6 +61,117 @@ interface ModelFile {
   public_id?: string;
 }
 
+interface UploadSignature {
+  timestamp: number;
+  signature: string;
+  folder: string;
+  api_key: string;
+  cloud_name: string;
+  resource_type: "raw" | "image";
+  type: "upload" | "authenticated";
+}
+
+interface UploadSignatureResponse extends Partial<UploadSignature> {
+  error?: string;
+}
+
+interface CloudinaryUploadResult {
+  secure_url?: string;
+  public_id?: string;
+  error?: { message?: string };
+}
+
+function isModelUploadSignature(
+  value: UploadSignatureResponse,
+): value is UploadSignature {
+  return (
+    typeof value.timestamp === "number" &&
+    typeof value.signature === "string" &&
+    typeof value.folder === "string" &&
+    typeof value.api_key === "string" &&
+    typeof value.cloud_name === "string" &&
+    value.resource_type === "raw" &&
+    value.type === "authenticated"
+  );
+}
+
+function uploadToCloudinary(
+  file: File,
+  signature: UploadSignature,
+  onProgress: (progress: number) => void,
+): Promise<{ url: string; public_id: string }> {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("api_key", signature.api_key);
+    formData.append("timestamp", String(signature.timestamp));
+    formData.append("signature", signature.signature);
+    formData.append("folder", signature.folder);
+    formData.append("type", signature.type);
+
+    const request = new XMLHttpRequest();
+    request.open(
+      "POST",
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(signature.cloud_name)}/${signature.resource_type}/upload`,
+    );
+    request.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    });
+    request.addEventListener("error", () => {
+      reject(
+        new Error(
+          "Network error while uploading to Cloudinary. Check your connection and try again.",
+        ),
+      );
+    });
+    request.addEventListener("abort", () => {
+      reject(new Error("The Cloudinary upload was cancelled."));
+    });
+    request.addEventListener("load", () => {
+      let result: CloudinaryUploadResult = {};
+      try {
+        result = JSON.parse(request.responseText) as CloudinaryUploadResult;
+      } catch {
+        if (request.status !== 413) {
+          reject(new Error("Cloudinary returned an unreadable upload response."));
+          return;
+        }
+      }
+
+      if (request.status < 200 || request.status >= 300) {
+        const cloudinaryMessage = result.error?.message ?? "";
+        if (
+          request.status === 413 ||
+          /file (size )?too large|maximum .*size|size limit/i.test(
+            cloudinaryMessage,
+          )
+        ) {
+          reject(
+            new Error(
+              "Cloudinary rejected this file because it exceeds your plan's maximum raw-file size. Check your Cloudinary plan or request a higher limit.",
+            ),
+          );
+          return;
+        }
+
+        reject(new Error(cloudinaryMessage || "Cloudinary upload failed."));
+        return;
+      }
+
+      if (!result.secure_url || !result.public_id) {
+        reject(new Error("Cloudinary returned incomplete upload details."));
+        return;
+      }
+
+      onProgress(100);
+      resolve({ url: result.secure_url, public_id: result.public_id });
+    });
+    request.send(formData);
+  });
+}
+
 export const ModelManagement: React.FC = () => {
   const { products, loading, fetchProducts, updateProduct } = useAdminStore();
   const token = useAdminAuthStore((state) => state.token);
@@ -69,7 +182,11 @@ export const ModelManagement: React.FC = () => {
   const [uploadingByIndex, setUploadingByIndex] = useState<
     Record<number, boolean>
   >({});
+  const [uploadProgressByIndex, setUploadProgressByIndex] = useState<
+    Record<number, number>
+  >({});
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const isUploading = Object.values(uploadingByIndex).some(Boolean);
 
   useEffect(() => {
     fetchProducts();
@@ -87,6 +204,7 @@ export const ModelManagement: React.FC = () => {
   };
 
   const closeEditor = () => {
+    if (isUploading) return;
     setEditingProduct(null);
     setLocalFiles([]);
   };
@@ -104,68 +222,98 @@ export const ModelManagement: React.FC = () => {
     index: number,
     file: { url: string; public_id: string },
   ) => {
-    const updated = [...localFiles];
-    updated[index] = { ...updated[index], ...file };
-    setLocalFiles(updated);
+    setLocalFiles((current) =>
+      current.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, ...file } : item,
+      ),
+    );
   };
 
   const updateUrl = (index: number, url: string) => {
-    const updated = [...localFiles];
-    updated[index] = { ...updated[index], url, public_id: undefined };
-    setLocalFiles(updated);
+    setLocalFiles((current) =>
+      current.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, url, public_id: undefined } : item,
+      ),
+    );
   };
 
   const setUploading = (index: number, value: boolean) => {
     setUploadingByIndex((prev) => ({ ...prev, [index]: value }));
   };
 
+  const setUploadProgress = (index: number, progress: number) => {
+    setUploadProgressByIndex((prev) => ({ ...prev, [index]: progress }));
+  };
+
   const uploadFileForFormat = async (index: number, file: File) => {
     const target = localFiles[index];
-    if (!target) return;
+    if (!target || uploadingByIndex[index]) return;
 
     const format = target.format.toUpperCase();
+    const expectedExtension = `.${format.toLowerCase()}`;
+    if (!file.name.toLowerCase().endsWith(expectedExtension)) {
+      toast.error(`Choose a ${expectedExtension} file for ${format}.`);
+      return;
+    }
+    if (file.size > MAX_CLOUDINARY_SINGLE_UPLOAD_SIZE) {
+      toast.error(
+        "Files over 100 MB require Cloudinary chunked uploads, which are not enabled here.",
+      );
+      return;
+    }
+
     setUploading(index, true);
+    setUploadProgress(index, 0);
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch(
-        `${API_URL}/api/upload-model-file/${encodeURIComponent(format)}`,
-        {
+      let res: Response;
+      try {
+        res = await fetch(`${API_URL}/api/upload-signature`, {
           method: "POST",
           headers: {
+            "Content-Type": "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
-          body: formData,
-        },
-      );
+          body: JSON.stringify({ kind: "model", format }),
+        });
+      } catch {
+        throw new Error(
+          "Could not reach the server to authorize this upload. Check your connection and try again.",
+        );
+      }
 
       if (res.status === 401) {
         toast.error("Session expired. Please login again.");
         return;
       }
 
-      const body = (await res.json().catch(() => ({}))) as {
-        url?: string;
-        public_id?: string;
-        error?: string;
-      };
+      const body = (await res.json().catch(
+        () => ({}),
+      )) as UploadSignatureResponse;
 
-      if (!res.ok || !body.url || !body.public_id) {
-        throw new Error(body.error || "Upload failed");
+      if (!res.ok) {
+        throw new Error(
+          body.error || "Could not authorize the Cloudinary upload.",
+        );
+      }
+      if (!isModelUploadSignature(body)) {
+        throw new Error("The server returned invalid Cloudinary upload parameters.");
       }
 
-      updateUploadedFile(index, {
-        url: body.url,
-        public_id: body.public_id,
-      });
+      const uploaded = await uploadToCloudinary(file, body, (progress) =>
+        setUploadProgress(index, progress),
+      );
+
+      updateUploadedFile(index, uploaded);
       toast.success(`Uploaded ${file.name} for ${format}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Model file upload failed:", error);
-      toast.error(error?.message || "Failed to upload model file");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to upload model file.",
+      );
     } finally {
       setUploading(index, false);
+      setUploadProgress(index, 0);
       setDragOverIndex((current) => (current === index ? null : current));
     }
   };
@@ -394,10 +542,12 @@ export const ModelManagement: React.FC = () => {
                         value={file.url || ""}
                         onChange={(e) => updateUrl(index, e.target.value)}
                         className="h-8 text-xs flex-1"
+                        disabled={!!uploadingByIndex[index]}
                       />
                       <button
                         type="button"
                         onClick={() => removeFormat(index)}
+                        disabled={isUploading}
                         className="p-1.5 text-red-500 hover:bg-red-50 rounded transition-colors shrink-0"
                       >
                         <X size={14} />
@@ -437,11 +587,27 @@ export const ModelManagement: React.FC = () => {
                           <input
                             type="file"
                             className="hidden"
+                            accept={`.${file.format.toLowerCase()}`}
                             onChange={(e) => onPickFile(e, index)}
                             disabled={!!uploadingByIndex[index]}
                           />
                         </label>
                       </div>
+                      {uploadingByIndex[index] && (
+                        <div
+                          className="mt-2 flex items-center gap-2"
+                          role="status"
+                          aria-live="polite"
+                        >
+                          <Progress
+                            value={uploadProgressByIndex[index] ?? 0}
+                            className="flex-1"
+                          />
+                          <span className="w-10 text-right text-[11px] text-neutral-500">
+                            {uploadProgressByIndex[index] ?? 0}%
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -469,6 +635,7 @@ export const ModelManagement: React.FC = () => {
                     key={format}
                     type="button"
                     onClick={() => addFormat(format)}
+                    disabled={isUploading}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-dashed border-neutral-300 rounded-lg hover:border-amber-400 hover:bg-amber-50 text-neutral-600 hover:text-amber-700 transition-colors"
                   >
                     <Plus size={12} />.{format.toLowerCase()}
@@ -487,10 +654,19 @@ export const ModelManagement: React.FC = () => {
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={closeEditor}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeEditor}
+              disabled={isUploading}
+            >
               Cancel
             </Button>
-            <Button onClick={handleSave} disabled={saving} className="gap-2">
+            <Button
+              onClick={handleSave}
+              disabled={saving || isUploading}
+              className="gap-2"
+            >
               {saving ? (
                 <Loader2 size={14} className="animate-spin" />
               ) : (

@@ -133,7 +133,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// Multer configuration for memory storage
+// Small image and PDF uploads use bounded in-memory parsing.
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
@@ -174,41 +174,6 @@ const MODEL_FILE_EXTENSIONS: Record<string, string[]> = {
   "3DS": [".3ds"],
   DWG: [".dwg"],
 };
-
-const modelUpload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 100 * 1024 * 1024 },
-  fileFilter: (
-    req: express.Request,
-    file: Express.Multer.File,
-    cb: multer.FileFilterCallback,
-  ) => {
-    const format = String(req.params.format ?? "")
-      .trim()
-      .toUpperCase();
-    const allowedExts = MODEL_FILE_EXTENSIONS[format];
-
-    if (!allowedExts) {
-      cb(createBadRequestError("Unsupported model format"));
-      return;
-    }
-
-    const lower = file.originalname.toLowerCase();
-    const isAllowed = allowedExts.some((ext) => lower.endsWith(ext));
-    if (!isAllowed) {
-      cb(
-        createBadRequestError(
-          `Invalid file extension for ${format}. Expected ${allowedExts.join(
-            ", ",
-          )}`,
-        ),
-      );
-      return;
-    }
-
-    cb(null, true);
-  },
-});
 
 // Admin auth — credentials stored in MongoDB (created via `npm run create-admin -w server`)
 const ADMIN_TOKEN_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
@@ -849,6 +814,80 @@ app.get("/api/settings/services", requireAdmin, async (_req, res, next) => {
   }
 });
 
+const uploadSignatureSchema = z
+  .object({
+    kind: z.enum(["image", "pdf", "model"]),
+    format: z.string().trim().optional(),
+  })
+  .strict();
+
+app.post("/api/upload-signature", requireAdmin, (req, res, next) => {
+  const parsed = uploadSignatureSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid upload signature request" });
+  }
+
+  const { kind } = parsed.data;
+  const format = parsed.data.format?.toUpperCase();
+  if (kind === "model" && (!format || !MODEL_FILE_EXTENSIONS[format])) {
+    return res.status(400).json({ error: "Unsupported model format" });
+  }
+  if (kind !== "model" && format !== undefined) {
+    return res
+      .status(400)
+      .json({ error: "Format is only valid for model uploads" });
+  }
+
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || cloudName === "your_cloud_name" || !apiKey || !apiSecret) {
+    console.error("Upload signature failed: Cloudinary is not configured");
+    return res
+      .status(500)
+      .json({ error: "Media upload service is not configured" });
+  }
+
+  const config = {
+    image: {
+      folder: "yoseph-design/products",
+      resource_type: "image",
+      type: "upload",
+    },
+    pdf: {
+      folder: "yoseph-design/studio-pdfs",
+      resource_type: "raw",
+      type: "upload",
+    },
+    model: {
+      folder: "yoseph-design/model-files",
+      resource_type: "raw",
+      type: "authenticated",
+    },
+  }[kind];
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params = {
+    timestamp,
+    folder: config.folder,
+    type: config.type,
+  };
+
+  try {
+    const signature = cloudinary.utils.api_sign_request(params, apiSecret);
+    return res.json({
+      timestamp,
+      signature,
+      folder: config.folder,
+      api_key: apiKey,
+      cloud_name: cloudName,
+      resource_type: config.resource_type,
+      type: config.type,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 // Image Upload endpoint
 app.post(
   "/api/upload",
@@ -931,70 +970,6 @@ app.post(
       });
 
       res.json({
-        url: result.secure_url,
-        public_id: result.public_id,
-      });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
-
-// 3D model file upload endpoint
-app.post(
-  "/api/upload-model-file/:format",
-  requireAdmin,
-  modelUpload.single("file"),
-  async (req, res, next) => {
-    try {
-      const format = String(req.params.format ?? "")
-        .trim()
-        .toUpperCase();
-      const allowedExts = MODEL_FILE_EXTENSIONS[format];
-
-      if (!allowedExts) {
-        return res.status(400).json({ error: "Unsupported model format" });
-      }
-
-      if (!req.file) {
-        return res.status(400).json({ error: "No model file provided" });
-      }
-
-      if (
-        !process.env.CLOUDINARY_CLOUD_NAME ||
-        process.env.CLOUDINARY_CLOUD_NAME === "your_cloud_name"
-      ) {
-        console.error("Model upload failed: Cloudinary is not configured");
-        return res.status(500).json({ error: "Media upload service is not configured" });
-      }
-
-      const baseName = req.file.originalname
-        .replace(/\.[^/.]+$/, "")
-        .replace(/[^a-zA-Z0-9-_]/g, "-")
-        .slice(0, 48);
-      const publicId = `${format}-${Date.now()}-${baseName || "model"}`;
-
-      const result = await new Promise<any>((resolve, reject) => {
-        const uploadStream = cloudinary.uploader.upload_stream(
-          {
-            folder: "yoseph-design/model-files",
-            resource_type: "raw",
-            type: "authenticated",
-            public_id: publicId,
-            use_filename: false,
-            unique_filename: true,
-          },
-          (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
-          },
-        );
-        uploadStream.end(req.file!.buffer);
-      });
-
-      res.json({
-        format,
-        fileName: req.file.originalname,
         url: result.secure_url,
         public_id: result.public_id,
       });
