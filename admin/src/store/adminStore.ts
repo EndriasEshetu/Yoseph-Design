@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { Product } from '../data/products';
-import { Order, OrderStatus, ContactMessage, ContactMessageStatus } from '../types/admin';
+import { Order, OrderStatus, PaymentStatus, ContactMessage, ContactMessageStatus } from '../types/admin';
 import { useAdminAuthStore } from './adminAuthStore';
 import { API_URL } from '../config';
 
@@ -47,6 +47,11 @@ interface AdminState {
   updateStudioModel: (model: StudioModel) => Promise<void>;
   deleteStudioModel: (id: string) => Promise<void>;
   updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<void>;
+  updateOrderPayment: (
+    orderId: string,
+    paymentStatus: PaymentStatus,
+    paymentReference: string,
+  ) => Promise<Order>;
   updateContactMessageStatus: (id: string, status: ContactMessageStatus) => Promise<void>;
   deleteContactMessage: (id: string) => Promise<void>;
 }
@@ -305,6 +310,31 @@ export const useAdminStore = create<AdminState>((set) => ({
         o.id === orderId ? updatedOrder : o
       ),
     }));
+  },
+
+  updateOrderPayment: async (orderId, paymentStatus, paymentReference) => {
+    const res = await fetch(`${API_URL}/api/orders/${orderId}/payment`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ paymentStatus, paymentReference }),
+    });
+
+    if (res.status === 401) {
+      handleAuthError(res);
+      throw new Error('Session expired. Please login again.');
+    }
+
+    if (!res.ok) {
+      throw new Error('Failed to update order payment');
+    }
+
+    const updatedOrder: Order = await res.json();
+    set((state) => ({
+      orders: state.orders.map((order) =>
+        order.id === orderId ? updatedOrder : order
+      ),
+    }));
+    return updatedOrder;
   },
 
   updateContactMessageStatus: async (id, status) => {

@@ -7,6 +7,21 @@ export type OrderStatus =
   | "delivered"
   | "cancelled";
 
+export type DeliveryMethod = "delivery" | "pickup";
+export type PaymentMethod =
+  | "telebirr"
+  | "cbe"
+  | "cash_on_delivery"
+  | "bank_transfer";
+export type PaymentStatus = "unpaid" | "paid" | "refunded";
+
+export interface DeliveryInfo {
+  method: DeliveryMethod;
+  city?: string;
+  address?: string;
+  notes?: string;
+}
+
 export interface OrderItem extends Product {
   quantity: number;
 }
@@ -25,6 +40,10 @@ export interface Order {
   items: OrderItem[];
   total: number;
   customer: CustomerInfo;
+  delivery?: DeliveryInfo;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentReference?: string;
 }
 
 export interface AdminUser {

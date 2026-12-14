@@ -12,9 +12,21 @@ import { useClientAuthStore } from "../store/clientAuthStore";
 
 interface OrderItem {
   id: string;
-  name: string;
   quantity: number;
-  price: number;
+}
+
+export type DeliveryMethod = "delivery" | "pickup";
+export type PaymentMethod =
+  | "telebirr"
+  | "cbe"
+  | "cash_on_delivery"
+  | "bank_transfer";
+
+export interface DeliveryDetails {
+  method: DeliveryMethod;
+  city?: string;
+  address?: string;
+  notes?: string;
 }
 
 interface CreateOrderData {
@@ -22,7 +34,8 @@ interface CreateOrderData {
   email: string;
   phone: string;
   items: OrderItem[];
-  total: number;
+  delivery: DeliveryDetails;
+  paymentMethod: PaymentMethod;
 }
 
 interface ShopContextType {
@@ -71,20 +84,15 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         method: "POST",
         headers,
         body: JSON.stringify({
-          status: "pending",
-          items: orderData.items.map((item) => ({
-            id: item.id,
-            name: item.name,
-            price: item.price,
-            quantity: item.quantity,
-          })),
-          total: orderData.total,
+          items: orderData.items,
           customer: {
             firstName,
             lastName,
             email: orderData.email,
             phone: orderData.phone,
           },
+          delivery: orderData.delivery,
+          paymentMethod: orderData.paymentMethod,
         }),
       });
 

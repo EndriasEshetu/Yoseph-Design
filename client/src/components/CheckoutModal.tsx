@@ -4,6 +4,18 @@ import { X, Truck, Phone } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useShop } from "../context/ShopContext";
 import { toast } from "sonner";
+import type {
+  DeliveryMethod,
+  PaymentMethod,
+} from "../context/ShopContext";
+
+const PAYMENT_INSTRUCTIONS: Record<PaymentMethod, string> = {
+  telebirr: "Send payment to Telebirr number {{TELEBIRR_NUMBER}}.",
+  cbe: "Transfer to CBE account {{CBE_ACCOUNT_NUMBER}}.",
+  cash_on_delivery: "Pay in cash when your order is delivered.",
+  bank_transfer:
+    "Transfer to {{BANK_NAME}} account {{BANK_ACCOUNT_NUMBER}}.",
+};
 
 export const CheckoutModal = ({
   isOpen,
@@ -19,6 +31,11 @@ export const CheckoutModal = ({
     lastName: "",
     email: "",
     phone: "",
+    deliveryMethod: "delivery" as DeliveryMethod,
+    city: "",
+    address: "",
+    notes: "",
+    paymentMethod: "" as PaymentMethod | "",
   });
 
   const handleComplete = async (e: React.FormEvent) => {
@@ -32,6 +49,17 @@ export const CheckoutModal = ({
       );
       return;
     }
+    if (
+      formData.deliveryMethod === "delivery" &&
+      !formData.address.trim()
+    ) {
+      toast.error("An address is required for delivery.");
+      return;
+    }
+    if (!formData.paymentMethod) {
+      toast.error("Please select a payment method.");
+      return;
+    }
 
     try {
       await createOrder({
@@ -40,18 +68,36 @@ export const CheckoutModal = ({
         phone: normalizedPhone,
         items: items.map((item) => ({
           id: item.id,
-          name: item.name,
           quantity: item.quantity,
-          price: item.price,
         })),
-        total: total,
+        delivery: {
+          method: formData.deliveryMethod,
+          ...(formData.deliveryMethod === "delivery"
+            ? {
+                city: formData.city.trim(),
+                address: formData.address.trim(),
+              }
+            : {}),
+          ...(formData.notes.trim() ? { notes: formData.notes.trim() } : {}),
+        },
+        paymentMethod: formData.paymentMethod,
       });
 
       toast.success("Order received. We will contact you shortly to confirm.");
 
       clearCart();
       onClose();
-      setFormData({ firstName: "", lastName: "", email: "", phone: "" });
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        deliveryMethod: "delivery",
+        city: "",
+        address: "",
+        notes: "",
+        paymentMethod: "",
+      });
     } catch (error) {
       toast.error("Failed to place order. Please try again.");
     }
@@ -142,6 +188,99 @@ export const CheckoutModal = ({
                 </div>
               </div>
 
+              <div className="space-y-4">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                  Delivery Information
+                </h3>
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold text-neutral-600">
+                  Delivery Method
+                  </label>
+                  <select
+                  className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm bg-white"
+                  value={formData.deliveryMethod}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      deliveryMethod: e.target.value as DeliveryMethod,
+                    })
+                  }
+                  >
+                  <option value="delivery">Delivery</option>
+                  <option value="pickup">Pickup</option>
+                  </select>
+                </div>
+                {formData.deliveryMethod === "delivery" && (
+                  <>
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-bold text-neutral-600">
+                      City
+                    </label>
+                    <input
+                      className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                      value={formData.city}
+                      onChange={(e) =>
+                        setFormData({ ...formData, city: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] uppercase font-bold text-neutral-600">
+                      Delivery Address
+                    </label>
+                    <input
+                      required
+                      className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                      value={formData.address}
+                      onChange={(e) =>
+                        setFormData({ ...formData, address: e.target.value })
+                      }
+                    />
+                  </div>
+                  </>
+                )}
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-bold text-neutral-600">
+                  Notes (optional)
+                  </label>
+                  <textarea
+                  className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm resize-y"
+                  value={formData.notes}
+                  onChange={(e) =>
+                    setFormData({ ...formData, notes: e.target.value })
+                  }
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                  Payment Method
+                </h3>
+                <select
+                  required
+                  className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm bg-white"
+                  value={formData.paymentMethod}
+                  onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    paymentMethod: e.target.value as PaymentMethod | "",
+                  })
+                  }
+                >
+                  <option value="">Select a payment method</option>
+                  <option value="telebirr">Telebirr</option>
+                  <option value="cbe">CBE</option>
+                  <option value="cash_on_delivery">Cash on delivery</option>
+                  <option value="bank_transfer">Bank transfer</option>
+                </select>
+                {formData.paymentMethod && (
+                  <p className="text-xs text-neutral-500">
+                  {PAYMENT_INSTRUCTIONS[formData.paymentMethod]}
+                  </p>
+                )}
+              </div>
+
               <button
                 type="submit"
                 className="w-full bg-amber-500 text-white py-4 mt-8 text-xs font-bold uppercase tracking-widest hover:bg-amber-600 transition-colors"
@@ -174,7 +313,7 @@ export const CheckoutModal = ({
                   Shipping
                 </span>
                 <span className="text-green-600 font-bold uppercase tracking-tighter text-[10px]">
-                  Free
+                  {formData.deliveryMethod === "pickup" ? "Pickup" : "Free"}
                 </span>
               </div>
               <div className="border-t pt-4 flex justify-between font-bold">
@@ -188,7 +327,9 @@ export const CheckoutModal = ({
                 <div className="flex">
                   <Truck size={16} />
                   <span className="text-[10px] uppercase tracking-widest ml-2">
-                    2-Day White Glove Delivery
+                    {formData.deliveryMethod === "pickup"
+                      ? "Store Pickup"
+                      : "2-Day White Glove Delivery"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

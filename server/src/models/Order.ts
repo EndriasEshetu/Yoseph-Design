@@ -7,6 +7,21 @@ export type OrderStatus =
   | "delivered"
   | "cancelled";
 
+export type DeliveryMethod = "delivery" | "pickup";
+export type PaymentMethod =
+  | "telebirr"
+  | "cbe"
+  | "cash_on_delivery"
+  | "bank_transfer";
+export type PaymentStatus = "unpaid" | "paid" | "refunded";
+
+export interface IDeliveryInfo {
+  method: DeliveryMethod;
+  city?: string;
+  address?: string;
+  notes?: string;
+}
+
 export interface IOrderItem {
   id: string;
   name: string;
@@ -32,7 +47,21 @@ export interface IOrder extends Document {
   items: IOrderItem[];
   total: number;
   customer: ICustomerInfo;
+  delivery?: IDeliveryInfo;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentReference?: string;
 }
+
+const DeliveryInfoSchema = new Schema<IDeliveryInfo>(
+  {
+    method: { type: String, enum: ["delivery", "pickup"], required: true },
+    city: { type: String },
+    address: { type: String },
+    notes: { type: String },
+  },
+  { _id: false },
+);
 
 const OrderItemSchema = new Schema<IOrderItem>(
   {
@@ -70,6 +99,17 @@ const OrderSchema = new Schema<IOrder>(
     items: { type: [OrderItemSchema], required: true },
     total: { type: Number, required: true },
     customer: { type: CustomerInfoSchema, required: true },
+    delivery: { type: DeliveryInfoSchema },
+    paymentMethod: {
+      type: String,
+      enum: ["telebirr", "cbe", "cash_on_delivery", "bank_transfer"],
+    },
+    paymentStatus: {
+      type: String,
+      enum: ["unpaid", "paid", "refunded"],
+      default: "unpaid",
+    },
+    paymentReference: { type: String },
   },
   {
     timestamps: true,

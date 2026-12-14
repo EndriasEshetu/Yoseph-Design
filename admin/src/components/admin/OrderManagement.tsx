@@ -21,7 +21,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useAdminStore } from "../../store/adminStore";
-import { Order, OrderStatus } from "../../types/admin";
+import { Order, OrderStatus, PaymentStatus } from "../../types/admin";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,10 +60,19 @@ const StatusBadge = ({ status }: { status: OrderStatus }) => {
 };
 
 export const OrderManagement: React.FC = () => {
-  const { orders, loading, fetchOrders, updateOrderStatus } = useAdminStore();
+  const {
+    orders,
+    loading,
+    fetchOrders,
+    updateOrderStatus,
+    updateOrderPayment,
+  } = useAdminStore();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("unpaid");
+  const [paymentReference, setPaymentReference] = useState("");
+  const [savingPayment, setSavingPayment] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -84,6 +93,30 @@ export const OrderManagement: React.FC = () => {
       toast.success(`Order status updated to ${status}`);
     } catch (error) {
       toast.error("Failed to update order status");
+    }
+  };
+
+  const openOrderDetails = (order: Order) => {
+    setSelectedOrder(order);
+    setPaymentStatus(order.paymentStatus ?? "unpaid");
+    setPaymentReference(order.paymentReference ?? "");
+  };
+
+  const handlePaymentUpdate = async () => {
+    if (!selectedOrder) return;
+    setSavingPayment(true);
+    try {
+      const updatedOrder = await updateOrderPayment(
+        selectedOrder.id,
+        paymentStatus,
+        paymentReference.trim(),
+      );
+      setSelectedOrder(updatedOrder);
+      toast.success("Order payment details updated");
+    } catch (error) {
+      toast.error("Failed to update order payment details");
+    } finally {
+      setSavingPayment(false);
     }
   };
 
@@ -160,7 +193,7 @@ export const OrderManagement: React.FC = () => {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8"
-                      onClick={() => setSelectedOrder(order)}
+                      onClick={() => openOrderDetails(order)}
                     >
                       <Eye className="w-4 h-4" />
                     </Button>
@@ -213,7 +246,7 @@ export const OrderManagement: React.FC = () => {
         open={!!selectedOrder}
         onOpenChange={(open) => !open && setSelectedOrder(null)}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               Order Details
@@ -271,6 +304,76 @@ export const OrderManagement: React.FC = () => {
                     <span className="text-lg">
                       Br {selectedOrder.total.toLocaleString()}
                     </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-neutral-100 pt-6">
+                <div className="space-y-4">
+                  <h4 className="text-sm font-bold uppercase tracking-widest text-neutral-400">
+                    Delivery Information
+                  </h4>
+                  <div className="space-y-2 text-sm text-neutral-600">
+                    <p>
+                      Method:{" "}
+                      <span className="capitalize">
+                        {selectedOrder.delivery?.method ?? "Not provided"}
+                      </span>
+                    </p>
+                    {selectedOrder.delivery?.city && (
+                      <p>City: {selectedOrder.delivery.city}</p>
+                    )}
+                    {selectedOrder.delivery?.address && (
+                      <p>Address: {selectedOrder.delivery.address}</p>
+                    )}
+                    {selectedOrder.delivery?.notes && (
+                      <p>Notes: {selectedOrder.delivery.notes}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h4 className="text-sm font-bold uppercase tracking-widest text-neutral-400">
+                    Payment Information
+                  </h4>
+                  <p className="text-sm text-neutral-600 capitalize">
+                    Method:{" "}
+                    {selectedOrder.paymentMethod?.replace(/_/g, " ") ??
+                      "Not provided"}
+                  </p>
+                  <div className="space-y-2">
+                    <label className="text-xs font-medium text-neutral-600">
+                      Payment status
+                    </label>
+                    <select
+                      className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm"
+                      value={paymentStatus}
+                      onChange={(event) =>
+                        setPaymentStatus(event.target.value as PaymentStatus)
+                      }
+                    >
+                      <option value="unpaid">Unpaid</option>
+                      <option value="paid">Paid</option>
+                      <option value="refunded">Refunded</option>
+                    </select>
+                    <label className="text-xs font-medium text-neutral-600">
+                      Payment reference
+                    </label>
+                    <Input
+                      value={paymentReference}
+                      maxLength={200}
+                      onChange={(event) =>
+                        setPaymentReference(event.target.value)
+                      }
+                      placeholder="Transaction or transfer reference"
+                    />
+                    <Button
+                      type="button"
+                      onClick={handlePaymentUpdate}
+                      disabled={savingPayment}
+                    >
+                      {savingPayment ? "Saving..." : "Save payment details"}
+                    </Button>
                   </div>
                 </div>
               </div>

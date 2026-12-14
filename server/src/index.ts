@@ -8,6 +8,7 @@ import rateLimit from "express-rate-limit";
 import multer from "multer";
 import mongoose from "mongoose";
 import { Resend } from "resend";
+import { z } from "zod";
 import { v2 as cloudinary } from "cloudinary";
 import { connectDB } from "./db.js";
 import {
@@ -19,6 +20,7 @@ import {
   getOrders,
   createOrder,
   updateOrderStatus,
+  updateOrderPayment,
   getStudioModels,
   getStudioModelById,
   addStudioModel,
@@ -1078,13 +1080,123 @@ app.get("/api/orders", requireAdmin, async (_req, res, next) => {
   }
 });
 
+const createOrderSchema = z.object({
+  status: z
+    .enum(["pending", "processed", "shipped", "delivered", "cancelled"])
+    .optional(),
+  items: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1),
+        quantity: z.number().int().positive(),
+        name: z.string().optional(),
+        price: z.number().finite().nonnegative().optional(),
+      }),
+    )
+    .min(1),
+  total: z.number().finite().nonnegative().optional(),
+  customer: z.object({
+    firstName: z.string().trim().min(1),
+    lastName: z.string().trim().min(1),
+    email: z.string().email(),
+    phone: z.string().trim().min(1),
+  }),
+  delivery: z
+    .object({
+      method: z.enum(["delivery", "pickup"]),
+      city: z.string().trim().max(120).optional(),
+      address: z.string().trim().max(500).optional(),
+      notes: z.string().trim().max(2000).optional(),
+    })
+    .superRefine((delivery, context) => {
+      if (delivery.method !== "delivery") return;
+      if (!delivery.address) {
+        context.addIssue({
+          code: "custom",
+          path: ["address"],
+          message: "Address is required for delivery",
+        });
+      }
+    })
+    .optional(),
+  paymentMethod: z
+    .enum(["telebirr", "cbe", "cash_on_delivery", "bank_transfer"])
+    .optional(),
+  paymentStatus: z
+    .enum(["unpaid", "paid", "refunded"])
+    .optional()
+    .refine((status) => status === undefined || status === "unpaid", {
+      message: "New orders must start unpaid",
+    }),
+  paymentReference: z.string().trim().max(200).optional(),
+});
+
 app.post("/api/orders", orderLimiter, async (req, res, next) => {
   try {
-    const body = req.body as Omit<OrderDoc, "id" | "date">;
+    const parsed = createOrderSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: "Invalid order",
+        details: parsed.error.issues,
+      });
+    }
+
+    const requestedProductIds = parsed.data.items.map((item) => item.id);
+    if (requestedProductIds.some((id) => !mongoose.isObjectIdOrHexString(id))) {
+      return res.status(400).json({ error: "Order contains an invalid product ID" });
+    }
+    const productIds = [
+      ...new Set(
+        requestedProductIds.map((id) =>
+          new mongoose.Types.ObjectId(id).toString(),
+        ),
+      ),
+    ];
+
+    const products = await Product.find({ _id: { $in: productIds } });
+    if (products.length !== productIds.length) {
+      return res.status(400).json({ error: "Order contains an unknown product ID" });
+    }
+
+    const productsById = new Map(
+      products.map((product) => [String(product._id), product]),
+    );
+    const items: OrderDoc["items"] = [];
+    for (const item of parsed.data.items) {
+      const productId = new mongoose.Types.ObjectId(item.id).toString();
+      const product = productsById.get(productId);
+      if (!product) {
+        return res.status(400).json({ error: "Order contains an unknown product ID" });
+      }
+      items.push({
+        id: productId,
+        name: product.name,
+        description: product.description,
+        category: product.category,
+        image: product.image,
+        price: product.price,
+        quantity: item.quantity,
+      });
+    }
+    const total = items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0,
+    );
+    if (!Number.isFinite(total)) {
+      return res.status(400).json({ error: "Order total is invalid" });
+    }
+
     const token = req.headers.authorization?.replace(/^Bearer\s+/i, "").trim();
     const payload = token ? verifyClientToken(token) : null;
     const created = await createOrder({
-      ...body,
+      status: "pending",
+      items,
+      total,
+      customer: parsed.data.customer,
+      delivery: parsed.data.delivery,
+      paymentMethod: parsed.data.paymentMethod,
+      paymentStatus: "unpaid",
+      paymentReference: parsed.data.paymentReference,
       userId: payload?.userId,
     });
     void sendOrderEmails(created).catch((error) => {
@@ -1095,6 +1207,37 @@ app.post("/api/orders", orderLimiter, async (req, res, next) => {
     next(err);
   }
 });
+
+const updateOrderPaymentSchema = z.object({
+  paymentStatus: z.enum(["unpaid", "paid", "refunded"]),
+  paymentReference: z.string().trim().max(200).optional(),
+});
+
+app.put(
+  "/api/orders/:id/payment",
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      const parsed = updateOrderPaymentSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: "Invalid payment update",
+          details: parsed.error.issues,
+        });
+      }
+
+      const updated = await updateOrderPayment(
+        req.params.id,
+        parsed.data.paymentStatus,
+        parsed.data.paymentReference,
+      );
+      if (!updated) return res.status(404).json({ error: "Not found" });
+      res.json(updated);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 app.put("/api/orders/:id/status", requireAdmin, async (req, res, next) => {
   try {

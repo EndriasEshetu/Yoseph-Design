@@ -4,7 +4,15 @@ import {
   type IStudioModel,
   type ModelFormat,
 } from "./models/StudioModel.js";
-import { Order, type IOrder, type OrderStatus } from "./models/Order.js";
+import {
+  Order,
+  type IOrder,
+  type OrderStatus,
+  type IDeliveryInfo as DeliveryInfo,
+  type DeliveryMethod,
+  type PaymentMethod,
+  type PaymentStatus,
+} from "./models/Order.js";
 import {
   ContactMessage,
   type IContactMessage,
@@ -12,7 +20,15 @@ import {
 } from "./models/ContactMessage.js";
 import { Newsletter } from "./models/Newsletter.js";
 
-export type { OrderStatus, ModelFormat, ContactMessageStatus };
+export type {
+  OrderStatus,
+  DeliveryInfo,
+  DeliveryMethod,
+  PaymentMethod,
+  PaymentStatus,
+  ModelFormat,
+  ContactMessageStatus,
+};
 
 export type ProductDoc = {
   id: string;
@@ -59,6 +75,10 @@ export type OrderDoc = {
     email: string;
     phone: string;
   };
+  delivery?: DeliveryInfo;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentReference?: string;
 };
 
 export type ContactMessageDoc = {
@@ -132,6 +152,25 @@ export async function updateOrderStatus(
     { status },
     { new: true },
   );
+  return doc ? (doc.toJSON() as unknown as OrderDoc) : null;
+}
+
+export async function updateOrderPayment(
+  orderId: string,
+  paymentStatus: PaymentStatus,
+  paymentReference?: string,
+): Promise<OrderDoc | null> {
+  const update: Partial<Pick<IOrder, "paymentStatus" | "paymentReference">> = {
+    paymentStatus,
+  };
+  if (paymentReference !== undefined) {
+    update.paymentReference = paymentReference;
+  }
+
+  const doc = await Order.findOneAndUpdate({ orderId }, update, {
+    new: true,
+    runValidators: true,
+  });
   return doc ? (doc.toJSON() as unknown as OrderDoc) : null;
 }
 
