@@ -23,7 +23,7 @@ export type ProductDoc = {
   image: string;
   images?: string[];
   featured?: boolean;
-  modelFiles?: { format: string; url?: string }[];
+  modelFiles?: { format: string; url?: string; public_id?: string }[];
 };
 
 export type StudioModelDoc = {

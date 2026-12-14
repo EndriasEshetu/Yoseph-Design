@@ -40,7 +40,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
     onGet3DModel?.(product);
   };
 
-  const has3D = product.modelFiles && product.modelFiles.length > 0;
+  const has3D = product.has3D ?? Boolean(product.modelFiles?.length);
 
   return (
     <div className="group relative">

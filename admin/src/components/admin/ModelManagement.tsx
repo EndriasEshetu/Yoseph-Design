@@ -56,6 +56,7 @@ const FORMAT_DESC: Record<string, string> = {
 interface ModelFile {
   format: string;
   url?: string;
+  public_id?: string;
 }
 
 export const ModelManagement: React.FC = () => {
@@ -99,9 +100,18 @@ export const ModelManagement: React.FC = () => {
     setLocalFiles(localFiles.filter((_, i) => i !== index));
   };
 
+  const updateUploadedFile = (
+    index: number,
+    file: { url: string; public_id: string },
+  ) => {
+    const updated = [...localFiles];
+    updated[index] = { ...updated[index], ...file };
+    setLocalFiles(updated);
+  };
+
   const updateUrl = (index: number, url: string) => {
     const updated = [...localFiles];
-    updated[index] = { ...updated[index], url };
+    updated[index] = { ...updated[index], url, public_id: undefined };
     setLocalFiles(updated);
   };
 
@@ -138,14 +148,18 @@ export const ModelManagement: React.FC = () => {
 
       const body = (await res.json().catch(() => ({}))) as {
         url?: string;
+        public_id?: string;
         error?: string;
       };
 
-      if (!res.ok || !body.url) {
+      if (!res.ok || !body.url || !body.public_id) {
         throw new Error(body.error || "Upload failed");
       }
 
-      updateUrl(index, body.url);
+      updateUploadedFile(index, {
+        url: body.url,
+        public_id: body.public_id,
+      });
       toast.success(`Uploaded ${file.name} for ${format}`);
     } catch (error: any) {
       console.error("Model file upload failed:", error);

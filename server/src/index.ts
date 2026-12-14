@@ -48,6 +48,7 @@ import { ClientUser } from "./models/ClientUser.js";
 import { Order } from "./models/Order.js";
 import { Product } from "./models/Product.js";
 import { ClientModelAccess } from "./models/ClientModelAccess.js";
+import { getRawCloudinaryAsset } from "./cloudinaryAssets.js";
 
 const app = express();
 const PORT = process.env.PORT ?? 4000;
@@ -846,6 +847,7 @@ app.post(
           {
             folder: "yoseph-design/model-files",
             resource_type: "raw",
+            type: "authenticated",
             public_id: publicId,
             use_filename: false,
             unique_filename: true,
@@ -871,9 +873,18 @@ app.post(
 );
 
 // Products (public read; admin write)
+function toPublicProduct(product: ProductDoc) {
+  const modelFiles = (product.modelFiles ?? []).map(({ format }) => ({ format }));
+  return {
+    ...product,
+    modelFiles,
+    has3D: modelFiles.length > 0,
+  };
+}
+
 app.get("/api/products", async (_req, res, next) => {
   try {
-    res.json(await getProducts());
+    res.json((await getProducts()).map(toPublicProduct));
   } catch (err) {
     next(err);
   }
@@ -883,7 +894,15 @@ app.get("/api/products/:id", async (req, res, next) => {
   try {
     const p = await getProductById(req.params.id);
     if (!p) return res.status(404).json({ error: "Not found" });
-    res.json(p);
+    res.json(toPublicProduct(p));
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get("/api/admin/products", requireAdmin, async (_req, res, next) => {
+  try {
+    res.json(await getProducts());
   } catch (err) {
     next(err);
   }
@@ -1107,7 +1126,7 @@ app.get(
         (file) => file.format.toUpperCase() === format,
       );
 
-      if (!matchedFile || !matchedFile.url) {
+      if (!matchedFile || (!matchedFile.public_id && !matchedFile.url)) {
         return res.status(404).json({ error: "Model file not found" });
       }
 
@@ -1135,10 +1154,24 @@ app.get(
         });
       }
 
+      const publicId =
+        matchedFile.public_id ??
+        getRawCloudinaryAsset(matchedFile.url!).publicId;
+      const url = cloudinary.utils.private_download_url(
+        publicId,
+        format.toLowerCase(),
+        {
+          resource_type: "raw",
+          type: "authenticated",
+          expires_at: Math.floor(Date.now() / 1000) + 5 * 60,
+          attachment: true,
+        },
+      );
+
       res.json({
         productId,
         format,
-        url: matchedFile.url,
+        url,
       });
     } catch (err) {
       next(err);

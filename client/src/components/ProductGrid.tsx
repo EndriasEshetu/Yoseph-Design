@@ -25,7 +25,9 @@ export const ProductGrid = () => {
   const filteredProducts =
     categoryFromUrl && categoryFromUrl.trim() !== ""
       ? categoryFromUrl === "3D_MODEL"
-        ? products.filter((p) => p.modelFiles && p.modelFiles.length > 0)
+        ? products.filter(
+            (p) => p.has3D ?? Boolean(p.modelFiles?.length),
+          )
         : products.filter((p) => p.category === categoryFromUrl)
       : products;
 

@@ -1,6 +1,7 @@
 export interface ModelFile {
   format: string;
   url?: string;
+  public_id?: string;
 }
 
 export interface Product {

@@ -3,6 +3,7 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface IModelFile {
   format: string;
   url?: string;
+  public_id?: string;
 }
 
 export interface IProduct extends Document {
@@ -20,6 +21,7 @@ const ModelFileSchema = new Schema<IModelFile>(
   {
     format: { type: String, required: true },
     url: { type: String },
+    public_id: { type: String },
   },
   { _id: false }
 );

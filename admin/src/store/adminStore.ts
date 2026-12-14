@@ -95,7 +95,13 @@ export const useAdminStore = create<AdminState>((set) => ({
   fetchProducts: async () => {
     try {
       set({ loading: true });
-      const res = await fetch(`${API_URL}/api/products`);
+      const res = await fetch(`${API_URL}/api/admin/products`, {
+        headers: getAuthHeaders(),
+      });
+      if (res.status === 401) {
+        handleAuthError(res);
+        return;
+      }
       if (res.ok) {
         const products = await res.json();
         set({ products });

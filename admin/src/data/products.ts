@@ -1,6 +1,7 @@
 export interface ModelFile {
   format: string;
   url?: string;
+  public_id?: string;
 }
 
 export interface Product {
@@ -12,6 +13,7 @@ export interface Product {
   image: string;
   images?: string[];
   featured?: boolean;
+  has3D?: boolean;
   /** 3D model files available for this product */
   modelFiles?: ModelFile[];
 }

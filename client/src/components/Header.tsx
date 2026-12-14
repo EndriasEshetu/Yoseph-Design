@@ -59,7 +59,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
 
         const is3DQuery = /3d|model\s*file/i.test(query);
         if (is3DQuery) {
-          return product.modelFiles && product.modelFiles.length > 0;
+          return product.has3D ?? Boolean(product.modelFiles?.length);
         }
         
         return (
@@ -233,7 +233,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                                 <p className="text-sm font-medium truncate">{product.name}</p>
                                 <div className="flex items-center gap-2">
                                   <p className="text-xs text-neutral-500">{product.category}</p>
-                                  {product.modelFiles && product.modelFiles.length > 0 && (
+                                  {(product.has3D ?? Boolean(product.modelFiles?.length)) && (
                                     <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
                                       <Box size={10} /> 3D
                                     </span>
@@ -372,7 +372,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                                 <p className="text-sm font-medium truncate">{product.name}</p>
                                 <div className="flex items-center gap-2">
                                   <p className="text-xs text-neutral-500">Br {product.price.toLocaleString()} · {product.category}</p>
-                                  {product.modelFiles && product.modelFiles.length > 0 && (
+                                  {(product.has3D ?? Boolean(product.modelFiles?.length)) && (
                                     <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
                                       <Box size={10} /> 3D
                                     </span>

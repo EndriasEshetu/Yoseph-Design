@@ -23,7 +23,7 @@
 
 ## 3. Code & Security Configuration (Pre-Launch Blockers)
 - [ ] **Remove Order Price/Status Tampering (`server/src/index.ts`, `store.ts`):** Compute order item prices and `total` server-side from `Product` records and force `status: "pending"` on `POST /api/orders`.
-- [ ] **Protect Paid 3D Model URLs (`server/src/index.ts`):** Remove `modelFiles[].url` from public `GET /api/products` and `GET /api/products/:id` responses; switch 3D uploads to authenticated/private delivery with signed URLs or authenticated backend streaming.
+- [ ] **Protect Paid 3D Model URLs (`server/src/index.ts`):** Public product responses expose formats and `has3D` only; admin product reads use the authenticated admin endpoint. 3D uploads must use Cloudinary authenticated raw delivery, with short-lived signed download URLs after purchase and access-grant checks.
 - [ ] **Enforce Signing Secrets (`server/src/index.ts`):** Set strong random `TOKEN_SECRET` and `CLIENT_TOKEN_SECRET` in production environment variables and remove hardcoded fallback strings.
 - [ ] **Fix Admin Token Validation (`server/src/index.ts`):** Replace single in-memory `_cachedToken` with stateless expiring HMAC/JWT verification (or database-backed session store).
 - [ ] **Restrict CORS (`server/src/index.ts:52`):** Replace `cors({ origin: true })` with explicit production allowlist (`https://www.<domain>`, `https://<domain>`, `https://admin.<domain>`).
@@ -77,7 +77,14 @@
 - [ ] **Storefront Smoke Tests:** Load `/`, filter categories, test search (`"under 1000"`, `"3D"`), add to cart, submit order, verify order appears in Admin.
 - [ ] **Social Crawler OG Test:** Test `curl -A "TelegramBot" "https://www.<domain>/?product=<id>"` and WhatsApp/LinkedIn preview tools to verify `/api/share` returns product-specific OG tags and JPEG-transformed image URL.
 - [ ] **Admin Functional Tests:** Login, create/edit/delete product, upload main + gallery images (verify Cloudinary URL), upload Studio PDF (verify inline Google Docs Viewer on `/studio`), upload a 3D model file (`.obj`/`.fbx`/etc.), update order status, grant/revoke `ClientModelAccess`.
-- [ ] **3D Access End-to-End Test:** Register client on `/3d-access`, confirm download is blocked (`403`) before purchase/grant, confirm download works after confirmed order + admin grant, and verify unauthenticated `GET /api/products` does not leak file URLs.
+- [ ] **3D Access End-to-End Test:** Register client on `/3d-access`, confirm download is blocked (`403`) before purchase/grant, confirm download works after confirmed order + admin grant, and verify public product responses do not leak model URLs.
+- [ ] **Paid 3D Model Download Checklist:**
+  - [ ] Unauthenticated: `GET /api/products` and `GET /api/products/:id` return each model file as `{ format }`, include boolean `has3D`, and contain no URL or Cloudinary `public_id`; unauthenticated model download returns `401`.
+  - [ ] Logged in but unpaid: model download returns `403`.
+  - [ ] Paid but not granted: model download returns `403`.
+  - [ ] Paid and granted: model download returns a signed URL and it downloads the correct raw model.
+  - [ ] Expired link: wait more than five minutes after the paid-and-granted response, then verify the signed URL no longer downloads the asset.
+- [ ] **Migrate Existing Public 3D Assets:** Back up MongoDB and note Cloudinary recovery options. Deploy the new API/admin code, run `npm run migrate-3d-private -w server` to review the dry-run plan, then run `npm run migrate-3d-private -w server -- --apply`. Verify all paid downloads work and old public asset URLs fail; Cloudinary CDN invalidation may take time, and copies downloaded before migration cannot be revoked.
 - [ ] **Email & Validation Tests:** Submit `/api/contact` and `/api/newsletter` with valid and invalid/disposable emails; trigger product creation to verify Resend announcement email arrives from custom `RESEND_FROM` without landing in spam; verify no `127.0.0.1:7820` console errors.
 - [ ] **Security Smoke Tests:** Verify unauthorized `POST /api/products` returns `401`; verify tampered order `total`/`status` is rejected or overwritten; verify CORS blocks disallowed origins.
 

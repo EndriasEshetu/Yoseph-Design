@@ -40,7 +40,7 @@ export const Product3DModal = ({
   const files = Array.isArray(product.modelFiles)
     ? product.modelFiles
         .filter(
-          (file): file is { format: string; url?: string } =>
+          (file): file is { format: string } =>
             !!file &&
             typeof file.format === "string" &&
             file.format.trim().length > 0,
