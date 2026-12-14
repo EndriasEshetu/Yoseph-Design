@@ -44,7 +44,7 @@ export function getShareBaseUrl(): string {
 export function getProductShareUrl(productId: string): string {
   const base = getShareBaseUrl();
   if (!base || !productId) return "";
-  return `${base}/?product=${encodeURIComponent(productId)}`;
+  return `${base}/product/${encodeURIComponent(productId)}`;
 }
 
 export function resolveAbsoluteUrl(url: string, baseUrl?: string): string {

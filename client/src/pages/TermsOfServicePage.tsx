@@ -7,6 +7,7 @@ import {
   Sparkles,
   Mail,
 } from "lucide-react";
+import { useDocumentMetadata } from "../hooks/useDocumentMetadata";
 
 const termsSections = [
   {
@@ -48,6 +49,11 @@ const termsSections = [
 ];
 
 export const TermsOfServicePage = () => {
+  useDocumentMetadata(
+    "Terms of Service | Yoseph Design",
+    "Review the terms for using the Yoseph Design website and its services.",
+  );
+
   return (
     <main className="bg-white">
       <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28">

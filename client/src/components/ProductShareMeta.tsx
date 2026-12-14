@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
 import {
   getProductShareUrl,
@@ -35,7 +35,6 @@ function applyDefaultMeta() {
   const fallbackImage = baseUrl ? `${baseUrl}/favicon.png` : "/favicon.png";
   const canonicalUrl = baseUrl ? `${baseUrl}/` : "/";
 
-  document.title = DEFAULT_TITLE;
   setMetaTag("property", "og:type", "website");
   setMetaTag("property", "og:site_name", DEFAULT_TITLE);
   setMetaTag("property", "og:title", DEFAULT_TITLE);
@@ -53,8 +52,16 @@ function applyDefaultMeta() {
 }
 
 export function ProductShareMeta() {
-  const [searchParams] = useSearchParams();
-  const productId = searchParams.get("product");
+  const { pathname } = useLocation();
+  const pathMatch = pathname.match(/^\/product\/([^/]+)\/?$/);
+  let productId = "";
+  if (pathMatch) {
+    try {
+      productId = decodeURIComponent(pathMatch[1]);
+    } catch {
+      productId = pathMatch[1];
+    }
+  }
   const { products, loading } = useShop();
 
   useEffect(() => {
@@ -83,7 +90,6 @@ export function ProductShareMeta() {
       getProductShareUrl(product.id) ||
       (typeof window !== "undefined" ? window.location.href : "");
 
-    document.title = title;
     setMetaTag("property", "og:type", "product");
     setMetaTag("property", "og:site_name", DEFAULT_TITLE);
     setMetaTag("property", "og:title", title);

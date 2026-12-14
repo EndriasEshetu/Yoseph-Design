@@ -8,6 +8,7 @@ import {
   Users,
   Clock3,
 } from "lucide-react";
+import { useDocumentMetadata } from "../hooks/useDocumentMetadata";
 
 const sections = [
   {
@@ -49,6 +50,11 @@ const sections = [
 ];
 
 export const PrivacyPolicyPage = () => {
+  useDocumentMetadata(
+    "Privacy Policy | Yoseph Design",
+    "Learn how Yoseph Design collects, uses, and protects information shared through its website.",
+  );
+
   return (
     <main className="bg-white">
       <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28">

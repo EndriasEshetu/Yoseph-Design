@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import yosephImage from '../assets/yoseph.webp';
+import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -118,6 +119,11 @@ const timeline = [
 ];
 
 export const AboutPage = () => {
+  useDocumentMetadata(
+    'About Yoseph Design | Architectural Furniture',
+    'Learn about Yoseph Design and its approach to architecture, furniture, and interior spaces.',
+  );
+
   return (
     <>
       {/* Profile & Essay — Enhanced */}

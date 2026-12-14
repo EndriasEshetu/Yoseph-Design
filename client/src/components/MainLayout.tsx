@@ -7,21 +7,18 @@ import { StudioCategoryProvider } from "../context/StudioCategoryContext";
 import { LightWaves } from "./LightWaves";
 import { CartDrawer } from "./CartDrawer";
 import { CheckoutModal } from "./CheckoutModal";
-import { ProductDetail } from "./ProductDetail";
 import { StudioModelDetail } from "./StudioModelDetail";
 import { CartProvider } from "../context/CartContext";
-import { Outlet, useLocation } from "react-router-dom";
-import { Product } from "../data/products";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { StudioModel } from "../data/studioModels";
 import { ProductShareMeta } from "./ProductShareMeta";
 
 export const MainLayout = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const isStudio = location.pathname === "/studio";
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [searchSelectedProduct, setSearchSelectedProduct] =
-    useState<Product | null>(null);
   const [searchSelectedStudioModel, setSearchSelectedStudioModel] =
     useState<StudioModel | null>(null);
 
@@ -38,7 +35,11 @@ export const MainLayout = () => {
           <LightWaves />
           <Header
             onOpenCart={() => setIsCartOpen(true)}
-            onSelectProduct={setSearchSelectedProduct}
+            onSelectProduct={(product) =>
+              navigate(`/product/${encodeURIComponent(product.id)}`, {
+                state: { returnTo: location.pathname + location.search },
+              })
+            }
             onSelectStudioModel={setSearchSelectedStudioModel}
           />
 
@@ -71,12 +72,6 @@ export const MainLayout = () => {
           <CheckoutModal
             isOpen={isCheckoutOpen}
             onClose={() => setIsCheckoutOpen(false)}
-          />
-
-          <ProductDetail
-            product={searchSelectedProduct}
-            isOpen={!!searchSelectedProduct}
-            onClose={() => setSearchSelectedProduct(null)}
           />
 
           <StudioModelDetail

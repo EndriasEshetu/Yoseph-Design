@@ -1,7 +1,13 @@
 import { StudioModelGrid } from '../components/StudioModelGrid';
 import yosephImage from '../assets/yoseph.webp';
+import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
 
 export const StudioPage = () => {
+  useDocumentMetadata(
+    '3D Design Studio | Yoseph Design',
+    'Explore architectural 3D models and design resources from Yoseph Design.',
+  );
+
   return (
     <>
       <StudioModelGrid />

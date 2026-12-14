@@ -9,8 +9,14 @@ import {
 import { Box, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useClientAuthStore } from "../store/clientAuthStore";
+import { useDocumentMetadata } from "../hooks/useDocumentMetadata";
 
 export const ModelAccessPage = () => {
+  useDocumentMetadata(
+    "3D Client Access | Yoseph Design",
+    "Sign in or register for access to purchased 3D model downloads from Yoseph Design.",
+  );
+
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

@@ -20,6 +20,17 @@
   ],
   "routes": [
     {
+      "src": "^/product/([^/]+)/?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(bot|crawl|spider|slurp|facebookexternalhit|facebot|meta-externalagent|whatsapp|telegram|twitter|linkedin|discord|slack|pinterest|applebot|embedly|quora|outbrain|vkshare|w3c_validator|skypeuripreview|bitly|flipboard|reddit|google-inspectiontool|bingpreview|preview|bytespider|mastodon|bluesky|opengraph|metatags|iframely|unfurl|linkpreview|curl|wget).*"
+        }
+      ],
+      "dest": "/api/share?product=$1"
+    },
+    {
       "src": "^/$",
       "has": [
         {
@@ -33,6 +44,10 @@
         }
       ],
       "dest": "/api/share"
+    },
+    {
+      "src": "^/sitemap\\.xml$",
+      "dest": "/api/sitemap"
     },
     {
       "handle": "filesystem"

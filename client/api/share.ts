@@ -227,10 +227,14 @@ function getProductIdFromRequest(req: ShareRequest): string {
     return rawQueryParam.trim();
   }
 
-  if (typeof req.url === "string" && req.url.includes("?")) {
+  if (typeof req.url === "string") {
     try {
       const parsed = new URL(req.url, "http://localhost");
-      return (parsed.searchParams.get("product") || "").trim();
+      const queryProduct = (parsed.searchParams.get("product") || "").trim();
+      if (queryProduct) return queryProduct;
+
+      const pathMatch = parsed.pathname.match(/^\/product\/([^/]+)\/?$/);
+      if (pathMatch) return decodeURIComponent(pathMatch[1]).trim();
     } catch {
       return "";
     }
@@ -250,11 +254,10 @@ export default async function handler(req: ShareRequest, res: ShareResponse) {
     ? (await getProductFromApi(productId)) ?? fallbackStatic
     : null;
 
-  const appUrl = product
-    ? `${origin}/?product=${encodeURIComponent(product.id)}`
-    : productId
-      ? `${origin}/?product=${encodeURIComponent(productId)}`
-      : `${origin}/`;
+  const canonicalProductId = product?.id || productId;
+  const appUrl = canonicalProductId
+    ? `${origin}/product/${encodeURIComponent(canonicalProductId)}`
+    : `${origin}/`;
 
   const userAgent = getHeaderValue(req.headers, "user-agent");
   const isCrawler = CRAWLER_UA_REGEX.test(userAgent);
@@ -278,9 +281,7 @@ export default async function handler(req: ShareRequest, res: ShareResponse) {
     fallbackImage;
   const resolvedImage = toCrawlerFriendlyImageUrl(rawAbsoluteImage);
   const ogType = product ? "product" : "website";
-  const ogUrl = product
-    ? `${origin}/?product=${encodeURIComponent(product.id)}`
-    : `${origin}/`;
+  const ogUrl = appUrl;
   const imageAlt = product ? product.name : SITE_NAME;
 
   const priceMeta =

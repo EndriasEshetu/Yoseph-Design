@@ -1,10 +1,30 @@
 import { Hero } from '../components/Hero';
 import { ProductGrid } from '../components/ProductGrid';
+import { JsonLd } from '../components/JsonLd';
 import yosephImage from '../assets/yoseph.webp';
+import {
+  getCanonicalSiteUrl,
+  useDocumentMetadata,
+} from '../hooks/useDocumentMetadata';
 
 export const HomePage = () => {
+  const description =
+    'Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by Yoseph Design.';
+  const siteUrl = getCanonicalSiteUrl();
+  useDocumentMetadata('Yoseph Design | Architectural Furniture', description, '/');
+
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Yoseph Design',
+          url: siteUrl,
+          logo: `${siteUrl}/favicon.png`,
+          description,
+        }}
+      />
       <Hero />
       <ProductGrid />
       

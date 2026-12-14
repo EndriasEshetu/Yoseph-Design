@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useShop } from "../context/ShopContext";
 import { ProductCard } from "./ProductCard";
-import { ProductDetail } from "./ProductDetail";
 import { Product3DModal } from "./Product3DModal";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Product } from "../data/products";
@@ -13,13 +12,11 @@ export const ProductGrid = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const productIdFromUrl = searchParams.get("product");
   const categoryFromUrl = searchParams.get("category");
   const { products, loading } = useShop();
   const isClientAuthenticated = useClientAuthStore(
     (state) => state.isAuthenticated,
   );
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [productFor3D, setProductFor3D] = useState<Product | null>(null);
 
   const filteredProducts =
@@ -30,19 +27,6 @@ export const ProductGrid = () => {
           )
         : products.filter((p) => p.category === categoryFromUrl)
       : products;
-
-  useEffect(() => {
-    if (loading || !productIdFromUrl || products.length === 0) return;
-    const product = products.find((p) => p.id === productIdFromUrl);
-    if (product) setSelectedProduct(product);
-  }, [loading, productIdFromUrl, products]);
-
-  const handleCloseDetail = () => {
-    setSelectedProduct(null);
-    const next = new URLSearchParams(searchParams);
-    next.delete("product");
-    setSearchParams(next, { replace: true });
-  };
 
   const handleGet3DModel = (product: Product) => {
     if (!isClientAuthenticated) {
@@ -83,7 +67,11 @@ export const ProductGrid = () => {
           {filteredProducts.map((product) => (
             <div
               key={product.id}
-              onClick={() => setSelectedProduct(product)}
+              onClick={() =>
+                navigate(`/product/${encodeURIComponent(product.id)}`, {
+                  state: { returnTo: location.pathname + location.search },
+                })
+              }
               className="cursor-pointer"
             >
               <ProductCard product={product} onGet3DModel={handleGet3DModel} />
@@ -91,12 +79,6 @@ export const ProductGrid = () => {
           ))}
         </div>
       )}
-
-      <ProductDetail
-        product={selectedProduct}
-        isOpen={!!selectedProduct}
-        onClose={handleCloseDetail}
-      />
 
       <ErrorBoundary>
         <Product3DModal

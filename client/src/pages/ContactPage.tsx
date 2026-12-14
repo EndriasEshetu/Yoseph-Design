@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { STUDIO_CATEGORIES } from "../context/StudioCategoryContext";
 import { API_URL } from "../config";
+import { useDocumentMetadata } from "../hooks/useDocumentMetadata";
 
 /** Matches homepage collection sidebar + 3D filter (Footer labels). */
 const SHOP_CATEGORY_OPTIONS = [
@@ -25,6 +26,11 @@ const SHOP_CATEGORY_OPTIONS = [
 const STUDIO_CATEGORY_OPTIONS = STUDIO_CATEGORIES.filter((c) => c.id !== "all");
 
 export const ContactPage = () => {
+  useDocumentMetadata(
+    "Contact Yoseph Design | Inquiries and Projects",
+    "Contact Yoseph Design about furniture, interiors, architectural projects, or other inquiries.",
+  );
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
