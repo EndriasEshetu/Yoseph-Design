@@ -9,7 +9,11 @@ import { FaInstagram, FaYoutube, FaFacebookF, FaLinkedinIn, FaTelegramPlane } fr
 import { Product } from '../data/products';
 import { StudioModel } from '../data/studioModels';
 import logoImage from '../assets/yoseph-logo.png';
-import { useStudioCategory, STUDIO_CATEGORIES } from '../context/StudioCategoryContext';
+import {
+  useStudioCategory,
+  STUDIO_CATEGORIES,
+  type StudioCategoryId,
+} from '../context/StudioCategoryContext';
 import { useStudio } from '../context/StudioContext';
 import { cldImage } from '../lib/cloudinaryImages';
 
@@ -422,7 +426,7 @@ const MobileSidebar = ({
   onClose: () => void;
   isStudioPage: boolean;
   activeCategory: string | null;
-  setSelectedCategory: (id: string) => void;
+  setSelectedCategory: (id: StudioCategoryId) => void;
 }) => {
   return (
     <AnimatePresence>

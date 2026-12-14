@@ -14,7 +14,6 @@ import {
   Search,
   Edit3,
   Trash2,
-  Filter,
   MoreVertical,
   ImageIcon,
   Loader2,
@@ -83,10 +82,6 @@ export const ProductManagement: React.FC = () => {
           />
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" className="gap-2">
-            <Filter className="w-4 h-4" />
-            Filter
-          </Button>
           <Button className="gap-2" onClick={() => setIsFormOpen(true)}>
             <Plus className="w-4 h-4" />
             Add Product

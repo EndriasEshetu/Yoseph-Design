@@ -8,7 +8,6 @@ import { LightWaves } from "./LightWaves";
 import { CartDrawer } from "./CartDrawer";
 import { CheckoutModal } from "./CheckoutModal";
 import { StudioModelDetail } from "./StudioModelDetail";
-import { CartProvider } from "../context/CartContext";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { StudioModel } from "../data/studioModels";
 import { ProductShareMeta } from "./ProductShareMeta";
@@ -28,59 +27,57 @@ export const MainLayout = () => {
   };
 
   return (
-    <CartProvider>
-      <StudioCategoryProvider>
-        <div className="min-h-screen bg-white font-sans selection:bg-black selection:text-white">
-          <ProductShareMeta />
-          <LightWaves />
-          <Header
-            onOpenCart={() => setIsCartOpen(true)}
-            onSelectProduct={(product) =>
-              navigate(`/product/${encodeURIComponent(product.id)}`, {
-                state: { returnTo: location.pathname + location.search },
-              })
-            }
-            onSelectStudioModel={setSearchSelectedStudioModel}
-          />
+    <StudioCategoryProvider>
+      <div className="min-h-screen bg-white font-sans selection:bg-black selection:text-white">
+        <ProductShareMeta />
+        <LightWaves />
+        <Header
+          onOpenCart={() => setIsCartOpen(true)}
+          onSelectProduct={(product) =>
+            navigate(`/product/${encodeURIComponent(product.id)}`, {
+              state: { returnTo: location.pathname + location.search },
+            })
+          }
+          onSelectStudioModel={setSearchSelectedStudioModel}
+        />
 
-          <div className="flex">
-            {isStudio ? (
-              <>
-                <StudioSidebar />
-                <main className="flex-1">
-                  <Outlet />
-                </main>
-              </>
-            ) : (
-              <>
-                <Sidebar />
-                <main className="flex-1">
-                  <Outlet />
-                </main>
-              </>
-            )}
-          </div>
-
-          <Footer />
-
-          <CartDrawer
-            isOpen={isCartOpen}
-            onClose={() => setIsCartOpen(false)}
-            onCheckout={handleOpenCheckout}
-          />
-
-          <CheckoutModal
-            isOpen={isCheckoutOpen}
-            onClose={() => setIsCheckoutOpen(false)}
-          />
-
-          <StudioModelDetail
-            model={searchSelectedStudioModel}
-            isOpen={!!searchSelectedStudioModel}
-            onClose={() => setSearchSelectedStudioModel(null)}
-          />
+        <div className="flex">
+          {isStudio ? (
+            <>
+              <StudioSidebar />
+              <main className="flex-1">
+                <Outlet />
+              </main>
+            </>
+          ) : (
+            <>
+              <Sidebar />
+              <main className="flex-1">
+                <Outlet />
+              </main>
+            </>
+          )}
         </div>
-      </StudioCategoryProvider>
-    </CartProvider>
+
+        <Footer />
+
+        <CartDrawer
+          isOpen={isCartOpen}
+          onClose={() => setIsCartOpen(false)}
+          onCheckout={handleOpenCheckout}
+        />
+
+        <CheckoutModal
+          isOpen={isCheckoutOpen}
+          onClose={() => setIsCheckoutOpen(false)}
+        />
+
+        <StudioModelDetail
+          model={searchSelectedStudioModel}
+          isOpen={!!searchSelectedStudioModel}
+          onClose={() => setSearchSelectedStudioModel(null)}
+        />
+      </div>
+    </StudioCategoryProvider>
   );
 };

@@ -1,8 +1,76 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { Product } from '../data/products';
 
 interface CartItem extends Product {
   quantity: number;
+}
+
+const CART_STORAGE_KEY = 'yoseph-design-cart-v1';
+
+function isStoredCartItem(value: unknown): value is CartItem {
+  if (typeof value !== 'object' || value === null) return false;
+  const item = value as Record<string, unknown>;
+  const validImages =
+    item.images === undefined ||
+    (Array.isArray(item.images) &&
+      item.images.every((image) => typeof image === 'string'));
+  const validModelFiles =
+    item.modelFiles === undefined ||
+    (Array.isArray(item.modelFiles) &&
+      item.modelFiles.every(
+        (file) =>
+          typeof file === 'object' &&
+          file !== null &&
+          'format' in file &&
+          typeof file.format === 'string',
+      ));
+
+  return (
+    typeof item.id === 'string' &&
+    typeof item.name === 'string' &&
+    typeof item.description === 'string' &&
+    typeof item.price === 'number' &&
+    Number.isFinite(item.price) &&
+    typeof item.category === 'string' &&
+    typeof item.image === 'string' &&
+    typeof item.quantity === 'number' &&
+    Number.isInteger(item.quantity) &&
+    item.quantity > 0 &&
+    (item.featured === undefined || typeof item.featured === 'boolean') &&
+    (item.has3D === undefined || typeof item.has3D === 'boolean') &&
+    validImages &&
+    validModelFiles
+  );
+}
+
+function readStoredCart(): CartItem[] {
+  if (typeof window === 'undefined') return [];
+
+  try {
+    const stored = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!stored) return [];
+
+    const parsed: unknown = JSON.parse(stored);
+    if (!Array.isArray(parsed)) {
+      console.warn('Stored cart has an invalid format; starting with an empty cart.');
+      return [];
+    }
+
+    const items = parsed.filter(isStoredCartItem);
+    if (items.length !== parsed.length) {
+      console.warn('Stored cart contained invalid items; those items were discarded.');
+    }
+    return items;
+  } catch (error) {
+    console.warn('Could not restore the cart from localStorage:', error);
+    return [];
+  }
 }
 
 interface CartContextType {
@@ -18,7 +86,19 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(readStoredCart);
+
+  useEffect(() => {
+    try {
+      if (items.length === 0) {
+        window.localStorage.removeItem(CART_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      }
+    } catch (error) {
+      console.error('Could not persist the cart to localStorage:', error);
+    }
+  }, [items]);
 
   const addItem = (product: Product) => {
     setItems(prev => {
@@ -65,9 +145,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const useCart = () => {
   const context = useContext(CartContext);
-  // #region agent log
-  fetch('http://127.0.0.1:7820/ingest/2ac2eff3-ff6b-4709-856e-6f4cc9b8f30c',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'c217ea'},body:JSON.stringify({sessionId:'c217ea',location:'CartContext.tsx:useCart',message:'useCart called',data:{hasContext:!!context},timestamp:Date.now(),hypothesisId:'A'})}).catch(()=>{});
-  // #endregion
   if (!context) throw new Error('useCart must be used within CartProvider');
   return context;
 };
