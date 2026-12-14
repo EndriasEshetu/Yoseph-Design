@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { Eye } from 'lucide-react';
 import { StudioModel } from '../data/studioModels';
+import { cldImage } from '../lib/cloudinaryImages';
 
 const ZOOM_SCALE = 1.8;
 
@@ -23,6 +24,12 @@ export const StudioModelCard = ({ model, onViewDetails }: StudioModelCardProps) 
     setOrigin({ x, y });
   }, []);
 
+  const imageSrc = cldImage(model.image, 400);
+  const imageSrcSet =
+    imageSrc === model.image
+      ? undefined
+      : `${imageSrc} 400w, ${cldImage(model.image, 800)} 800w`;
+
   return (
     <div className="group relative">
       <div
@@ -33,8 +40,14 @@ export const StudioModelCard = ({ model, onViewDetails }: StudioModelCardProps) 
         onMouseMove={handleMouseMove}
       >
         <img
-          src={model.image}
+          src={imageSrc}
+          srcSet={imageSrcSet}
+          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
           alt={model.name}
+          width={800}
+          height={1000}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-300 ease-out"
           style={{
             transformOrigin: `${origin.x}% ${origin.y}%`,

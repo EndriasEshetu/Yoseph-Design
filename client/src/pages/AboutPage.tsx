@@ -23,7 +23,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import yosephImage from '../assets/yoseph.png';
+import yosephImage from '../assets/yoseph.webp';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
@@ -211,6 +211,10 @@ export const AboutPage = () => {
                   <img
                     src={yosephImage}
                     alt="Yoseph Teferi — Architect & Designer"
+                    width={896}
+                    height={1195}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
@@ -490,7 +494,7 @@ export const AboutPage = () => {
             </blockquote>
             <div className="mt-10 flex items-center justify-center gap-4">
               <div className="w-12 h-12 rounded-full overflow-hidden bg-neutral-200">
-                <img src={yosephImage} alt="Yoseph" className="w-full h-full object-cover" />
+                <img src={yosephImage} alt="Yoseph" width={896} height={1195} loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <div className="text-left">
                 <p className="text-sm font-semibold text-neutral-800">Yoseph Teferi</p>

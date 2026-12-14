@@ -75,8 +75,8 @@
 - **Framework & Languages:** React `19.2.4`, TypeScript `5.8.3` (`"strict": false` in `client/tsconfig.app.json`), Vite `5.4.20`, Tailwind CSS `4.1.14`.
 - **Directory Structure:**
   - `client/api/share.ts`: Vercel Serverless Function serving Open Graph HTML to link-preview crawlers.
-  - `client/public/`: Static `favicon.png` (65 KB) and sample PDF (`3D-descriptions/1761161024950_1.3-Real-World-Applications-of-Machine-Learning.pdf`, 707 KB).
-  - `client/src/assets/`: Local PNGs (`yoseph.png` 2.16 MB, `logo-profile.png` 29 KB, `yoseph-logo.png` 16.5 KB) and an **unused** video (`video_2026-12-10_09-24-32.mp4`, 2.08 MB).
+  - `client/public/`: Static `favicon.png` (65 KB); the unused sample PDF has been removed.
+  - `client/src/assets/`: `yoseph.webp` (about 181 KB), `logo-profile.png` (29 KB), and `yoseph-logo.png` (16.5 KB); the unused video has been removed.
   - `client/src/components/`: Layout, catalog, modals, search, and `ui/` primitives.
   - `client/src/context/`: `ShopContext.tsx`, `CartContext.tsx`, `StudioContext.tsx`, `StudioCategoryContext.tsx`.
   - `client/src/store/`: `clientAuthStore.ts` (active) and `cartStore.ts` (unused stub).
@@ -107,7 +107,8 @@
   - `CheckoutModal.tsx` collects First Name, Last Name, Email, and Ethiopian Phone (`^(09|07)\d{8}$`), posts order items + total to `/api/orders`, shows a toast claiming *"A confirmation email has been sent to you"* (no order confirmation email is actually implemented in the backend), and clears the cart.
 - **Image Loading & Optimization:**
   - Seed/default product images are hosted on Google Cloud Storage (`https://storage.googleapis.com/dala-prod-public-storage/...`). Admin-uploaded images come from Cloudinary (`w_1200,h_1200,c_limit,q_auto:good,f_auto`).
-  - No `loading="lazy"`, `srcset`, or responsive `<picture>` attributes are used. `client/src/assets/yoseph.png` is 2.16 MB uncompressed.
+  - Product and studio cards use lazy loading, asynchronous decoding, intrinsic dimensions, and responsive Cloudinary delivery transforms through `cldImage`; modal images request 1200 px. The hero remains eager-loaded.
+  - Eight unique product/studio seed and fallback images still point to `storage.googleapis.com/dala-prod-public-storage`. Review with `npm run migrate-seed-images -w server`, then migrate the matching database records with `-- --apply`.
   - Desktop hover-follow zoom (`ZOOM_SCALE = 1.8`) implemented via CSS `transform` in `ProductCard.tsx` and `StudioModelCard.tsx`.
 - **SEO Implementation:**
   - Static defaults in `client/index.html`.

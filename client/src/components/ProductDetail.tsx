@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { cldImage } from "../lib/cloudinaryImages";
 
 interface ProductDetailProps {
   product: Product | null;
@@ -38,6 +39,11 @@ export const ProductDetail = ({
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isSharing, setIsSharing] = useState(false);
   const mainImage = allImages[selectedImageIndex] ?? allImages[0] ?? "";
+  const mainImageSrc = cldImage(mainImage, 1200);
+  const mainImageSrcSet =
+    mainImageSrc === mainImage
+      ? undefined
+      : `${cldImage(mainImage, 800)} 800w, ${mainImageSrc} 1200w`;
 
   useEffect(() => {
     setSelectedImageIndex(0);
@@ -253,8 +259,12 @@ export const ProductDetail = ({
                   {/* Image Section */}
                   <div className="relative w-full md:flex-1 h-44 sm:h-52 md:h-auto md:min-h-[420px] lg:min-h-[500px] bg-neutral-100 shrink-0">
                     <img
-                      src={mainImage}
+                      src={mainImageSrc}
+                      srcSet={mainImageSrcSet}
+                      sizes="(max-width: 768px) 100vw, 50vw"
                       alt={product.name}
+                      width={1200}
+                      height={1500}
                       className="w-full h-full object-cover"
                     />
                     {/* Category Badge on Image - Mobile */}
@@ -308,12 +318,16 @@ export const ProductDetail = ({
                               }`}
                             >
                               <img
-                                src={img}
+                                src={cldImage(img, 400)}
                                 alt={
                                   index === 0
                                     ? product.name
                                     : `${product.name} view ${index}`
                                 }
+                                width={400}
+                                height={400}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover"
                               />
                             </button>

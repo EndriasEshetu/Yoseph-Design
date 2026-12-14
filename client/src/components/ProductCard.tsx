@@ -3,6 +3,7 @@ import { Product } from '../data/products';
 import { useCart } from '../context/CartContext';
 import { Plus, Info, Box, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { cldImage } from '../lib/cloudinaryImages';
 
 const ZOOM_SCALE = 1.8;
 
@@ -41,6 +42,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
   };
 
   const has3D = product.has3D ?? Boolean(product.modelFiles?.length);
+  const imageSrc = cldImage(product.image, 400);
+  const imageSrcSet =
+    imageSrc === product.image
+      ? undefined
+      : `${imageSrc} 400w, ${cldImage(product.image, 800)} 800w`;
 
   return (
     <div className="group relative">
@@ -52,8 +58,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
         onMouseMove={handleMouseMove}
       >
         <img
-          src={product.image}
+          src={imageSrc}
+          srcSet={imageSrcSet}
+          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
           alt={product.name}
+          width={800}
+          height={1000}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transition-transform duration-300 ease-out"
           style={{
             transformOrigin: `${origin.x}% ${origin.y}%`,

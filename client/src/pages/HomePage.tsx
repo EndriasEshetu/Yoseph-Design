@@ -1,6 +1,6 @@
 import { Hero } from '../components/Hero';
 import { ProductGrid } from '../components/ProductGrid';
-import yosephImage from '../assets/yoseph.png';
+import yosephImage from '../assets/yoseph.webp';
 
 export const HomePage = () => {
   return (
@@ -19,7 +19,7 @@ export const HomePage = () => {
             </blockquote>
             <div className="mt-10 flex items-center justify-center gap-3">
               <div className="w-12 h-12 rounded-full overflow-hidden bg-neutral-200 shrink-0">
-                <img src={yosephImage} alt="Yoseph" className="w-full h-full object-cover" />
+                <img src={yosephImage} alt="Yoseph" width={896} height={1195} loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <p className="text-sm font-medium uppercase tracking-widest text-neutral-600">
                 Yoseph Design

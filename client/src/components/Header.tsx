@@ -11,6 +11,7 @@ import { StudioModel } from '../data/studioModels';
 import logoImage from '../assets/yoseph-logo.png';
 import { useStudioCategory, STUDIO_CATEGORIES } from '../context/StudioCategoryContext';
 import { useStudio } from '../context/StudioContext';
+import { cldImage } from '../lib/cloudinaryImages';
 
 const socialLinks = [
   { name: "TikTok", icon: SiTiktok, href: "https://www.tiktok.com/@yosephdesign" },
@@ -212,7 +213,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                               className="w-full flex items-center gap-4 p-4 hover:bg-neutral-50 transition-colors text-left border-b border-neutral-50 last:border-b-0"
                             >
                               <div className="w-14 h-14 bg-neutral-100 rounded-lg overflow-hidden shrink-0">
-                                <img src={model.image} alt={model.name} className="w-full h-full object-cover" />
+                                <img src={cldImage(model.image, 128)} alt={model.name} width={112} height={112} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium truncate">{model.name}</p>
@@ -227,7 +228,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                               className="w-full flex items-center gap-4 p-4 hover:bg-neutral-50 transition-colors text-left border-b border-neutral-50 last:border-b-0"
                             >
                               <div className="w-14 h-14 bg-neutral-100 rounded-lg overflow-hidden shrink-0">
-                                <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                                <img src={cldImage(product.image, 128)} alt={product.name} width={112} height={112} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium truncate">{product.name}</p>

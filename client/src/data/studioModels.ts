@@ -22,7 +22,6 @@ export const STUDIO_MODELS: StudioModel[] = [
     category: 'Architectural',
     image: 'https://storage.googleapis.com/dala-prod-public-storage/generated-images/f579f73a-3c76-43af-9367-4cbdb65814c1/hero-interior-2e0b088a-1773311416938.webp',
     featured: true,
-    pdfUrl: '/3D-descriptions/1761161024950_1.3-Real-World-Applications-of-Machine-Learning.pdf',
   },
   {
     id: 'sm-2',

@@ -34,9 +34,9 @@
 - [ ] **Sanitize & Validate Inputs:** Add Zod validation on backend `POST`/`PUT`/`PATCH` routes, `mongoose.isValidObjectId` checks, centralized Express/Multer error middleware, SVG exclusion from image uploads, and HTML escaping in `sendProductAnnouncement` (`server/src/index.ts:302-309`).
 - [ ] **Remediate `npm audit` Vulnerabilities:** Update `mongoose`/`mongodb`, `multer`, `express` (`body-parser`, `path-to-regexp`, `proxy-addr`), `react-router-dom`, and `zod`; re-run `npm audit --omit=dev`.
 - [ ] **Clean Up Assets & Copy:**
-  - Optimize `client/src/assets/yoseph.png` (2.16 MB -> WebP/compressed JPEG).
-  - Remove unused `client/src/assets/video_2026-12-10_09-24-32.mp4` (2.08 MB) and sample ML PDF in `client/public/3D-descriptions/`.
-  - Migrate seed/hero images from `storage.googleapis.com/dala-prod-public-storage/...` to your own controlled Cloudinary/storage bucket.
+  - [x] Convert the 2.16 MB portrait PNG to a roughly 181 KB WebP.
+  - [x] Remove the unused video and sample PDF; the seed PDF link is removed, and the migration script clears matching persisted links.
+  - [ ] Review `npm run migrate-seed-images -w server` dry-run output, then run `npm run migrate-seed-images -w server -- --apply` to move database images to Cloudinary.
   - Align `CheckoutModal.tsx` confirmation toast (either implement real order confirmation email via Resend or update toast text).
   - Update hardcoded `yosephdesign@gmail.com` links if switching to a custom domain email.
 

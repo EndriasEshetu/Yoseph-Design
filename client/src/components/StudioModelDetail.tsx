@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { X, FileText, ExternalLink, Download } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { StudioModel } from '../data/studioModels';
+import { cldImage } from '../lib/cloudinaryImages';
 
 /**
  * Cloudinary raw uploads set Content-Disposition: attachment which forces
@@ -32,6 +33,11 @@ interface StudioModelDetailProps {
 export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailProps) => {
   if (!model) return null;
 
+  const imageSrc = cldImage(model.image, 1200);
+  const imageSrcSet =
+    imageSrc === model.image
+      ? undefined
+      : `${cldImage(model.image, 800)} 800w, ${imageSrc} 1200w`;
   const hasPdf = !!model.pdfUrl;
   const rawUrl = model.pdfUrl || '';
   const isLocal = rawUrl.startsWith('/');
@@ -106,8 +112,12 @@ export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailP
                     <div className="flex flex-col items-center justify-center h-full p-8 text-center">
                       <div className="w-full max-w-md mx-auto mb-8">
                         <img
-                          src={model.image}
+                          src={imageSrc}
+                          srcSet={imageSrcSet}
+                          sizes="(max-width: 768px) 100vw, 448px"
                           alt={model.name}
+                          width={1200}
+                          height={1500}
                           className="w-full rounded-lg shadow-lg"
                         />
                       </div>

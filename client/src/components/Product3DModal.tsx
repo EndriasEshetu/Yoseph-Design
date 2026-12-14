@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { API_URL } from "../config";
 import { useClientAuthStore } from "../store/clientAuthStore";
+import { cldImage } from "../lib/cloudinaryImages";
 
 const FORMAT_INFO: Record<string, string> = {
   RVT: "BIM & documentation",
@@ -37,6 +38,11 @@ export const Product3DModal = ({
 
   if (!product) return null;
 
+  const imageSrc = cldImage(product.image, 1200);
+  const imageSrcSet =
+    imageSrc === product.image
+      ? undefined
+      : `${cldImage(product.image, 800)} 800w, ${imageSrc} 1200w`;
   const files = Array.isArray(product.modelFiles)
     ? product.modelFiles
         .filter(
@@ -137,8 +143,12 @@ export const Product3DModal = ({
                   {/* Left — Image */}
                   <div className="relative w-full md:w-1/2 h-40 sm:h-48 md:h-auto md:min-h-[380px] lg:min-h-[460px] bg-neutral-100 shrink-0">
                     <img
-                      src={product.image}
+                      src={imageSrc}
+                      srcSet={imageSrcSet}
+                      sizes="(max-width: 768px) 100vw, 50vw"
                       alt={product.name}
+                      width={1200}
+                      height={1500}
                       className="w-full h-full object-cover"
                     />
                     <button

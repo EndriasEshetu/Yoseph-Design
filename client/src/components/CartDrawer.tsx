@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { cldImage } from "../lib/cloudinaryImages";
 
 export const CartDrawer = ({
   isOpen,
@@ -54,8 +55,12 @@ export const CartDrawer = ({
                   <div key={item.id} className="flex gap-4">
                     <div className="w-24 h-32 bg-neutral-100 flex-shrink-0">
                       <img
-                        src={item.image}
+                        src={cldImage(item.image, 200)}
                         alt={item.name}
+                        width={300}
+                        height={400}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>

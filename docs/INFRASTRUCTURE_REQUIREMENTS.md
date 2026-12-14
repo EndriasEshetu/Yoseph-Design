@@ -139,7 +139,7 @@ No secret values are displayed in this document. Variable presence in `server/.e
 
 | Metric | Measured Value (Observed) | Runtime Estimate / Assessment |
 | :--- | :--- | :--- |
-| **Built Storefront (`client/dist`)** | **3.71 MB** total (includes 2.16 MB `yoseph.png` bundled/emitted, 2.08 MB unused `.mp4` if imported, 707 KB sample PDF) | **Low bandwidth per cold load** (~1–3 MB), though `yoseph.png` causes a ~2 MB single-image download on `/`, `/studio`, and `/about`. |
+| **Built Storefront (`client/dist`)** | **1,034,096 bytes** total (**1.03 MB / 0.99 MiB**), including the 180,524-byte portrait WebP; unused video and sample PDF are not shipped | **Lower cold-load weight**; product/studio images are delivered externally and use Cloudinary transforms when hosted there. |
 | **Built Admin (`admin/dist`)** | **928 KB** total | Minimal static transfer. |
 | **Built Backend (`server/dist`)** | **57.6 KB** compiled JS (`node_modules` ~200–350 MB on disk) | Light application footprint. |
 | **Backend Idle RAM** | Not measured at runtime | **Estimated 80–150 MB** RSS for Node.js + Express + Mongoose idle. |

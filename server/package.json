@@ -10,7 +10,8 @@
     "seed": "tsx src/seed.ts",
     "create-admin": "tsx src/createAdmin.ts",
     "create-indexes": "tsx src/createIndexes.ts",
-    "migrate-3d-private": "tsx src/migrate3dToPrivate.ts"
+    "migrate-3d-private": "tsx src/migrate3dToPrivate.ts",
+    "migrate-seed-images": "tsx src/migrateSeedImages.ts"
   },
   "dependencies": {
     "cloudinary": "^2.9.0",
