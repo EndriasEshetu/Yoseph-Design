@@ -101,11 +101,17 @@ function getHeaderValue(
 }
 
 function getOrigin(req: ShareRequest): string {
+  const env = (
+    globalThis as { process?: { env?: Record<string, string | undefined> } }
+  ).process?.env;
+  const siteUrl = env?.SITE_URL?.trim().replace(/\/+$/, "");
+  if (siteUrl) return siteUrl;
+
   const protocol = getHeaderValue(req.headers, "x-forwarded-proto") || "https";
   const host =
     getHeaderValue(req.headers, "x-forwarded-host") ||
     getHeaderValue(req.headers, "host") ||
-    "yosephdesign.vercel.app";
+    "yosephdesign.com";
   return `${protocol}://${host}`;
 }
 
