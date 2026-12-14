@@ -443,7 +443,9 @@ async function requireAdmin(
 async function sendProductAnnouncement(email: string, product: ProductDoc) {
   const apiKey = process.env.RESEND_API_KEY;
   const from =
-    process.env.RESEND_FROM ?? "Yoseph Design <onboarding@resend.dev>";
+    process.env.RESEND_FROM_EMAIL ??
+    process.env.RESEND_FROM ??
+    "Yoseph Design <onboarding@resend.dev>";
 
   if (!apiKey) {
     console.warn(
@@ -475,6 +477,134 @@ async function sendProductAnnouncement(email: string, product: ProductDoc) {
   if (error) {
     throw new Error(error.message);
   }
+}
+
+function escapeHtml(value: string | number): string {
+  const replacements: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  };
+  return String(value).replace(/[&<>"']/g, (character) => replacements[character]);
+}
+
+async function sendOrderEmails(order: OrderDoc): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.warn("RESEND_API_KEY is not set. Skipping order emails for", order.id);
+    return;
+  }
+
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!from) {
+    console.warn(
+      "RESEND_FROM_EMAIL is not set. Skipping order emails for",
+      order.id,
+    );
+    return;
+  }
+
+  const resend = new Resend(apiKey);
+  const customerName =
+    `${order.customer.firstName} ${order.customer.lastName}`.trim();
+  const itemsText = order.items
+    .map(
+      (item) =>
+        `- ${item.name} — quantity ${item.quantity} — Br ${item.price}`,
+    )
+    .join("\n");
+  const itemsHtml = order.items
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding:8px;border-bottom:1px solid #eee">${escapeHtml(item.name)}</td>
+          <td style="padding:8px;border-bottom:1px solid #eee">${escapeHtml(item.quantity)}</td>
+          <td style="padding:8px;border-bottom:1px solid #eee">Br ${escapeHtml(item.price)}</td>
+        </tr>`,
+    )
+    .join("");
+  const detailsText = [
+    `Order ID: ${order.id}`,
+    "Status: pending",
+    "Items:",
+    itemsText,
+    `Total: Br ${order.total}`,
+  ].join("\n");
+  const detailsHtml = `
+    <h2 style="margin:0 0 16px">Order ${escapeHtml(order.id)}</h2>
+    <p><strong>Status:</strong> pending</p>
+    <table style="width:100%;border-collapse:collapse;text-align:left">
+      <thead>
+        <tr>
+          <th style="padding:8px;border-bottom:1px solid #ddd">Item</th>
+          <th style="padding:8px;border-bottom:1px solid #ddd">Quantity</th>
+          <th style="padding:8px;border-bottom:1px solid #ddd">Price</th>
+        </tr>
+      </thead>
+      <tbody>${itemsHtml}</tbody>
+    </table>
+    <p><strong>Total:</strong> Br ${escapeHtml(order.total)}</p>`;
+
+  const send = async (
+    to: string,
+    subject: string,
+    text: string,
+    html: string,
+    label: string,
+  ) => {
+    try {
+      const { error } = await resend.emails.send({ from, to, subject, text, html });
+      if (error) throw new Error(error.message);
+    } catch (error) {
+      console.error(`Failed to send ${label} for order ${order.id}:`, error);
+    }
+  };
+
+  const customerHtml = `
+    <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111">
+      <p>Hello ${escapeHtml(customerName)},</p>
+      ${detailsHtml}
+      <p>We will contact you on your phone to confirm payment and delivery.</p>
+    </div>`;
+  const sends = [
+    send(
+      order.customer.email,
+      `Order ${order.id} received`,
+      `Hello ${customerName},\n\n${detailsText}\n\nWe will contact you on your phone to confirm payment and delivery.`,
+      customerHtml,
+      "customer confirmation email",
+    ),
+  ];
+
+  const ownerEmail = process.env.ORDER_NOTIFY_EMAIL?.trim();
+  if (ownerEmail) {
+    const ownerHtml = `
+      <div style="font-family:Arial,sans-serif;line-height:1.6;color:#111">
+        <h2 style="margin:0 0 16px">New order received</h2>
+        <p><strong>Customer:</strong> ${escapeHtml(customerName)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(order.customer.email)}</p>
+        <p><strong>Phone:</strong> ${escapeHtml(order.customer.phone)}</p>
+        ${detailsHtml}
+      </div>`;
+    sends.push(
+      send(
+        ownerEmail,
+        `New order ${order.id}`,
+        `New order received\nCustomer: ${customerName}\nEmail: ${order.customer.email}\nPhone: ${order.customer.phone}\n\n${detailsText}`,
+        ownerHtml,
+        "shop owner notification",
+      ),
+    );
+  } else {
+    console.warn(
+      "ORDER_NOTIFY_EMAIL is not set. Skipping owner notification for",
+      order.id,
+    );
+  }
+
+  await Promise.all(sends);
 }
 
 async function notifySubscribersAboutProduct(product: ProductDoc) {
@@ -956,6 +1086,9 @@ app.post("/api/orders", orderLimiter, async (req, res, next) => {
     const created = await createOrder({
       ...body,
       userId: payload?.userId,
+    });
+    void sendOrderEmails(created).catch((error) => {
+      console.error(`Failed to process order emails for ${created.id}:`, error);
     });
     res.status(201).json(created);
   } catch (err) {

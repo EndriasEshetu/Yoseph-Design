@@ -47,9 +47,7 @@ export const CheckoutModal = ({
         total: total,
       });
 
-      toast.success("Order Placed Successfully!", {
-        description: "A confirmation email has been sent to you.",
-      });
+      toast.success("Order received. We will contact you shortly to confirm.");
 
       clearCart();
       onClose();
