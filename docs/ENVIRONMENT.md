@@ -3,7 +3,7 @@
 Set production values in the named hosting dashboard or GitHub Actions secrets. For local work, copy the app's `.env.example` file and never commit real credentials. `VITE_*` values are public in the built frontend; do not put secrets in them.
 
 | Variable | Where set | Secret? | How to rotate or change |
-|---|---|---:|---|
+| --- | --- | ---: | --- |
 | `MONGODB_URI` | Render; local `server/.env`; GitHub Actions secret for backups | Yes | Create a new least-privilege Atlas database user, update Render and GitHub, verify API and backup, then revoke the old user. |
 | `CLOUDINARY_CLOUD_NAME` | Render; local `server/.env` | No | Identifies the Cloudinary account. Changing accounts requires migrating assets and URLs, not a routine rotation. |
 | `CLOUDINARY_API_KEY` | Render; local `server/.env` | No | Create a replacement key in Cloudinary, update Render, test signed uploads, then retire the old key. |
