@@ -19,27 +19,24 @@ export const useAdminAuthStore = create<AuthState>()(
       token: null,
       isAuthenticated: false,
       login: async (email, password) => {
-        try {
-          const res = await fetch(`${API_URL}/api/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password }),
-          });
-          
-          if (res.ok) {
-            const data = await res.json();
-            set({ 
-              user: data.user, 
-              token: data.token, 
-              isAuthenticated: true 
-            });
-            return true;
-          }
-          return false;
-        } catch (error) {
-          console.error('Login failed:', error);
-          return false;
+        const res = await fetch(`${API_URL}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+
+        if (res.status === 401) return false;
+        if (!res.ok) {
+          throw new Error(`Login request failed with status ${res.status}`);
         }
+
+        const data = await res.json();
+        set({
+          user: data.user,
+          token: data.token,
+          isAuthenticated: true,
+        });
+        return true;
       },
       logout: () => set({ user: null, token: null, isAuthenticated: false }),
       getToken: () => get().token,

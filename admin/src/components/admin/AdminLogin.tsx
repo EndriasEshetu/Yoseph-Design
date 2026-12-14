@@ -32,10 +32,10 @@ export const AdminLogin: React.FC = () => {
         toast.success("Successfully logged in");
         navigate("/dashboard");
       } else {
-        toast.error("Invalid credentials. Use admin@example.com / admin123");
+        toast.error("Email or password is incorrect.");
       }
-    } catch (error) {
-      toast.error("An error occurred during login");
+    } catch {
+      toast.error("Could not connect to the server. Please try again.");
     } finally {
       setIsLoading(false);
     }

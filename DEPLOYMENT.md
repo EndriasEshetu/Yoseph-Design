@@ -76,4 +76,4 @@ The share function uses the API URL environment variable and `SITE_URL` for its 
 - Check response headers on both Vercel deployments for `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Content-Security-Policy`.
 - Confirm storefront API requests succeed and the API's CORS allowlist contains every deployed frontend origin.
 
-Both `vercel.json` files allow the Render service hostname `yoseph-design-api.onrender.com` and custom API hostname `api.yosephdesign.com` in `connect-src`. If the API uses a different hostname, update both CSP values before deploying the frontends. The storefront CSP also allows the Google Docs viewer frame; the admin CSP does not allow framing.
+Both `vercel.json` files allow the Render service hostnames `yoseph-design-api.onrender.com` and `yosephdesign1.onrender.com`, and the custom API hostname `api.yosephdesign.com`, in `connect-src`. If the API uses a different hostname, update both CSP values before deploying the frontends. The storefront CSP also allows the Google Docs viewer frame; the admin CSP does not allow framing.
