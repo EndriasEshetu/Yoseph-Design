@@ -406,7 +406,7 @@ async function sendProductAnnouncement(email: string, product: ProductDoc) {
   const from =
     process.env.RESEND_FROM_EMAIL ??
     process.env.RESEND_FROM ??
-    "Yoseph Design <onboarding@resend.dev>";
+    "Yoza <onboarding@resend.dev>";
 
   if (!apiKey) {
     console.warn(

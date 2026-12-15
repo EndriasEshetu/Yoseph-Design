@@ -100,7 +100,7 @@ export const AdminLayout: React.FC = () => {
           <LayoutDashboard className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h2 className="font-bold text-lg tracking-tight">Yoseph Admin</h2>
+          <h2 className="font-bold text-lg tracking-tight">Yoza Admin</h2>
           <p className="text-[10px] text-amber-500 font-bold uppercase tracking-widest">
             Control Panel
           </p>

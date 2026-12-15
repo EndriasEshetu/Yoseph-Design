@@ -51,8 +51,8 @@ const sections = [
 
 export const PrivacyPolicyPage = () => {
   useDocumentMetadata(
-    "Privacy Policy | Yoseph Design",
-    "Learn how Yoseph Design collects, uses, and protects information shared through its website.",
+    "Privacy Policy | Yoza",
+    "Learn how Yoza collects, uses, and protects information shared through its website.",
   );
 
   return (
@@ -75,7 +75,7 @@ export const PrivacyPolicyPage = () => {
             </h1>
             <p className="mt-5 text-[15px] md:text-base leading-8 text-neutral-600 max-w-2xl">
               This policy explains what we collect, how we use it, and the
-              choices you have when using the Yoseph Design website and related
+              choices you have when using the Yoza website and related
               services.
             </p>
             <p className="mt-3 text-sm text-neutral-500">

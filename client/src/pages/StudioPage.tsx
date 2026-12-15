@@ -1,11 +1,12 @@
 import { StudioModelGrid } from '../components/StudioModelGrid';
 import yosephImage from '../assets/yoseph.webp';
 import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
+import { SITE_NAME } from '../config/site';
 
 export const StudioPage = () => {
   useDocumentMetadata(
-    '3D Design Studio | Yoseph Design',
-    'Explore architectural 3D models and design resources from Yoseph Design.',
+    `3D Design Studio | ${SITE_NAME}`,
+    `Explore architectural 3D models and design resources from ${SITE_NAME}.`,
   );
 
   return (
@@ -28,7 +29,7 @@ export const StudioPage = () => {
               <img src={yosephImage} alt="Yoseph" width={896} height={1195} loading="lazy" decoding="async" className="w-full h-full object-cover" />
             </div>
             <p className="text-sm font-medium uppercase tracking-widest text-neutral-600">
-              Yoseph Design Studio
+              {SITE_NAME} Studio
             </p>
           </div>
         </div>

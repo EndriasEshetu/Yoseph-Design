@@ -1,4 +1,4 @@
-# Complete Codebase Overview — Yoseph Design
+# Complete Codebase Overview — Yoza
 
 **Assessment Date:** December 10, 2026  
 **Repository:** `https://github.com/EndriasEshetu/Yoseph-Design.git` (Monorepo)  
@@ -11,12 +11,12 @@
 
 ## 1. Project Summary & Repository Inventory
 
-**Yoseph Design** is an architectural furniture e-commerce platform, 3D model marketplace, and architecture/design studio portfolio. Contrary to multi-repo assumptions, the codebase is structured as a **single npm workspaces monorepo** (`package.json` at root) containing three deployable applications:
+**Yoza** is an architectural furniture e-commerce platform, 3D model marketplace, and architecture/design studio portfolio. Contrary to multi-repo assumptions, the codebase is structured as a **single npm workspaces monorepo** (`package.json` at root) containing three deployable applications:
 
 | Component | Workspace Path | Current Hosting (Reported) | Current Production URL | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| **Public Storefront** | `client/` | Vercel | `https://yosephdesign.vercel.app` | Furniture & 3D catalog, cart, checkout, studio portfolio, client 3D access |
-| **Admin Dashboard** | `admin/` | Vercel | `https://yoseph-design-admin.vercel.app` | Inventory, 3D model files, client access grants, studio, orders, inbox, settings |
+| **Public Storefront** | `client/` | Vercel | `https://www.yoza.et` | Furniture & 3D catalog, cart, checkout, studio portfolio, client 3D access |
+| **Admin Dashboard** | `admin/` | Vercel | `https://admin.yoza.et` | Inventory, 3D model files, client access grants, studio, orders, inbox, settings |
 | **Backend API** | `server/` | Render | Configured via `VITE_API_URL` | Express REST API, MongoDB persistence, Cloudinary media uploads, email services |
 | **Root Workspace** | `/` | GitHub | `EndriasEshetu/Yoseph-Design` | Workspace orchestration (`concurrently`), `render.yaml`, shared lockfile, root `public/` |
 
@@ -76,7 +76,7 @@
 - **Directory Structure:**
   - `client/api/share.ts`: Vercel Serverless Function serving Open Graph HTML to link-preview crawlers.
   - `client/public/`: Static `favicon.png` (65 KB); the unused sample PDF has been removed.
-  - `client/src/assets/`: `yoseph.webp` (about 181 KB), `logo-profile.png` (29 KB), and `yoseph-logo.png` (16.5 KB); the unused video has been removed.
+  - `client/src/assets/`: `yoseph.webp` (about 181 KB) and `yoza-logo.png` (about 73 KB); the unused video has been removed.
   - `client/src/components/`: Layout, catalog, modals, search, and `ui/` primitives.
   - `client/src/context/`: `ShopContext.tsx`, `CartContext.tsx`, `StudioContext.tsx`, `StudioCategoryContext.tsx`.
   - `client/src/store/`: `clientAuthStore.ts` (active) and `cartStore.ts` (unused stub).

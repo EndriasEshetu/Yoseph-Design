@@ -12,6 +12,7 @@ import {
   getCanonicalSiteUrl,
   useDocumentMetadata,
 } from "../hooks/useDocumentMetadata";
+import { SITE_NAME } from "../config/site";
 
 export const ProductPage = () => {
   const { id = "" } = useParams();
@@ -21,7 +22,7 @@ export const ProductPage = () => {
   const product = products.find((item) => item.id === id);
   const description =
     product?.description ||
-    "Explore architectural furniture and bespoke interior pieces by Yoseph Design.";
+    `Explore architectural furniture and bespoke interior pieces by ${SITE_NAME}.`;
   const canonicalPath = product
     ? `/product/${encodeURIComponent(product.id)}`
     : `/product/${encodeURIComponent(id)}`;
@@ -29,7 +30,7 @@ export const ProductPage = () => {
     (location.state as { returnTo?: string } | null)?.returnTo || "/";
 
   useDocumentMetadata(
-    product ? `${product.name} | Yoseph Design` : "Product | Yoseph Design",
+    product ? `${product.name} | ${SITE_NAME}` : `Product | ${SITE_NAME}`,
     description,
     canonicalPath,
   );
@@ -62,7 +63,7 @@ export const ProductPage = () => {
           category: product.category,
           brand: {
             "@type": "Brand",
-            name: "Yoseph Design",
+            name: SITE_NAME,
           },
           offers: {
             "@type": "Offer",

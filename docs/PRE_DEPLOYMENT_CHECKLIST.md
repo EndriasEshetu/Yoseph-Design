@@ -1,4 +1,4 @@
-# Pre-Deployment Checklist — Yoseph Design
+# Pre-Deployment Checklist — Yoza
 
 **Assessment Date:** December 10, 2026  
 **Scope:** End-to-end technical checklist to complete before purchasing a custom domain, provisioning final hosting, and switching traffic to production.

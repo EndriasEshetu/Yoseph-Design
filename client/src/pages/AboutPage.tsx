@@ -114,14 +114,14 @@ const softwareTools: { label: string; icon: LucideIcon }[] = [
 const timeline = [
   { period: 'Foundation', title: 'Academic Studies', description: 'I built my foundation in architectural theory, structural engineering, and sustainable design principles.' },
   { period: 'Growth', title: 'Design Exploration', description: 'I deepened my expertise in interior and furniture design, merging Ethiopian craft traditions with global aesthetics.' },
-  { period: 'Present', title: 'Yoseph Design Studio', description: 'I run a unified practice integrating architecture, interiors, and bespoke furniture under one creative vision.' },
+  { period: 'Present', title: 'Yoza Studio', description: 'I run a unified practice integrating architecture, interiors, and bespoke furniture under one creative vision.' },
   { period: 'Future', title: 'Expanding Impact', description: 'I aim to scale sustainable, culturally rooted design solutions across East Africa and beyond.' },
 ];
 
 export const AboutPage = () => {
   useDocumentMetadata(
-    'About Yoseph Design | Architectural Furniture',
-    'Learn about Yoseph Design and its approach to architecture, furniture, and interior spaces.',
+    'About Yoza | Architectural Furniture',
+    'Learn about Yoza and its approach to architecture, furniture, and interior spaces.',
   );
 
   return (

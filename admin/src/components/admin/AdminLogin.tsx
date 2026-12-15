@@ -51,7 +51,7 @@ export const AdminLogin: React.FC = () => {
             </div>
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">
-            Yoseph Admin
+            Yoza Admin
           </CardTitle>
           <CardDescription>
             Enter your credentials to access the management portal

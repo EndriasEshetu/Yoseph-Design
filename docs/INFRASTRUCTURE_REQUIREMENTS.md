@@ -1,4 +1,4 @@
-# Infrastructure Requirements — Yoseph Design
+# Infrastructure Requirements — Yoza
 
 **Assessment Date:** December 10, 2026  
 **Scope:** Environment configuration, hosting prerequisites, domain/DNS architecture, resource estimates, and operational maintenance requirements derived from the codebase.
@@ -16,10 +16,10 @@ No secret values are displayed in this document. Variable presence in `server/.e
 
 | Variable | Application | Classification | Purpose | Required in Production | Currently in `server/.env` / `.env.example` |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `VITE_API_URL` | Storefront (`client`), Admin (`admin`), Share Fn (`client/api/share.ts`) | Public Frontend Config | Base URL of Express API (`client/src/config.ts`, `admin/src/config.ts`); defaults to `http://localhost:4000` if unset | **Yes** | N/A (build-time / Vercel env) |
-| `VITE_SITE_URL` | Storefront (`client`) | Public Frontend Config | Canonical base URL for share links & OG tags (`client/src/config.ts`); falls back to `window.location.origin` | Recommended | N/A (build-time) |
+| `VITE_API_URL` | Storefront (`client`), Admin (`admin`), Share Fn (`client/api/share.ts`) | Public Frontend Config | Base URL of Express API (`client/src/config.ts`, `admin/src/config.ts`); defaults to `https://api.yoza.et` in production and `http://localhost:4000` in development | **Yes** | N/A (build-time / Vercel env) |
+| `VITE_SITE_URL` | Storefront (`client`) | Public Frontend Config | Canonical base URL for share links & OG tags (`client/src/config/site.ts`); defaults to `https://www.yoza.et` | Recommended | N/A (build-time) |
 | `API_URL` | Storefront Share Fn (`client/api/share.ts`) | Deployment / Serverless Config | Runtime fallback for `VITE_API_URL` inside Vercel serverless `/api/share` | Conditional (if `VITE_API_URL` not exposed to serverless runtime) | N/A |
-| `VITE_STORE_URL` | Admin (`admin`) | Public Frontend Config | Target for "View Website" link (`admin/src/config.ts`); defaults to `https://yosephdesign.vercel.app` in `PROD` | **Yes** (when using custom domain) | N/A (build-time) |
+| `VITE_STORE_URL` | Admin (`admin`) | Public Frontend Config | Target for "View Website" link (`admin/src/config.ts`); defaults to `https://www.yoza.et` in `PROD` | **Yes** (when using custom domain) | N/A (build-time) |
 | `PORT` | Backend (`server`) | Backend / Deployment Config | HTTP listening port (`server/src/index.ts:50`); defaults to `4000` | Optional (set by PaaS like Render) | Not present |
 | `CLIENT_URL` | Backend (`server`) | Backend Config | Storefront origin used in Resend announcement email links (`server/src/index.ts:295`); defaults to `http://localhost:3000` | **Yes** | Not present |
 | `MONGODB_URI` | Backend (`server`) | Database Credentials | MongoDB Atlas SRV or standard connection URI (`server/src/db.ts:4`, `seed.ts:9`) | **Yes** (server exits if missing) | Yes / Yes |
@@ -29,21 +29,21 @@ No secret values are displayed in this document. Variable presence in `server/.e
 | `TOKEN_SECRET` | Backend (`server`) | Authentication Secrets | HMAC key for `createAdminToken` (`server/src/index.ts:143`); falls back to hardcoded string | **Yes** (critical for security) | Not present |
 | `CLIENT_TOKEN_SECRET` | Backend (`server`) | Authentication Secrets | HMAC key for signing/verifying 30-day client tokens (`server/src/index.ts:145`); falls back to hardcoded string | **Yes** (critical for security) | Not present |
 | `RESEND_API_KEY` | Backend (`server`) | Email Configuration | Resend API key for product announcement emails (`server/src/index.ts:281`); skipped if unset | Optional (Yes if announcements wanted) | Yes / No |
-| `RESEND_FROM` | Backend (`server`) | Email Configuration | Verified sender address (`server/src/index.ts:283`); defaults to `Yoseph Design <onboarding@resend.dev>` | **Yes** (for production delivery) | Yes / No |
+| `RESEND_FROM` | Backend (`server`) | Email Configuration | Verified sender address (`server/src/index.ts:283`); defaults to `Yoza <onboarding@resend.dev>` | **Yes** (for production delivery) | Yes / No |
 | `ABSTRACTAPI_EMAIL_KEY` | Backend (`server`) | Third-Party API Credentials | AbstractAPI Email Reputation key (`server/src/index.ts:999`); check skipped if unset | Optional | Yes / Yes |
 
 ### 1.2 Hardcoded URLs, Origins, Localhost References & Provider Config
 
 | File & Line | Hardcoded Value | Impact on Custom Domain / Non-Vercel Deployment |
 | :--- | :--- | :--- |
-| `admin/src/config.ts:6` | `https://yosephdesign.vercel.app` (in `PROD`) & `http://localhost:3000` | Admin "View Website" button points to `vercel.app` unless `VITE_STORE_URL` is set at build time. |
-| `client/api/share.ts:108` | `"yosephdesign.vercel.app"` fallback host | Used only if `x-forwarded-host` and `host` headers are both missing. |
+| `admin/src/config.ts:6` | `https://www.yoza.et` (in `PROD`) & `http://localhost:3000` | Admin "View Website" button points to `www.yoza.et` unless `VITE_STORE_URL` is set at build time. |
+| `client/api/share.ts:108` | `"www.yoza.et"` fallback host | Used only if `x-forwarded-host` and `host` headers are both missing. |
 | `client/api/share.ts:226` | `"http://localhost"` | Internal `new URL()` parse base only (no network impact). |
-| `client/src/config.ts:4`, `admin/src/config.ts:3` | `"http://localhost:4000"` | Production builds fail to reach API if `VITE_API_URL` is omitted during `npm run build`. |
+| `client/src/config.ts:4`, `admin/src/config.ts:3` | `"https://api.yoza.et"` in `PROD`; `"http://localhost:4000"` in development | Production builds use the Yoza API if `VITE_API_URL` is omitted. |
 | `server/src/index.ts:295` | `"http://localhost:3000"` (`CLIENT_URL` fallback) | Newsletter product announcement emails send broken `localhost:3000` links unless `CLIENT_URL` is set. |
 | `server/src/index.ts:52` | `cors({ origin: true })` | Hardcoded to reflect any origin; needs explicit custom-domain allowlist before production hardening. |
 | `server/src/index.ts:140-145` | `admin@example.com`, `admin123`, fallback secrets | Hardcoded defaults must be overridden via env vars and DB password rotation. |
-| `server/src/index.ts:283` | `Yoseph Design <onboarding@resend.dev>` | Resend sandbox sender; cannot reliably deliver to arbitrary subscribers without verified custom domain. |
+| `server/src/index.ts:283` | `Yoza <onboarding@resend.dev>` | Resend sandbox sender; cannot reliably deliver to arbitrary subscribers without verified custom domain. |
 | `client/src/context/CartContext.tsx:69` | `http://127.0.0.1:7820/ingest/2ac2eff3-ff6b-4709-856e-6f4cc9b8f30c` | Leftover debug telemetry firing on every `useCart()` hook call in production browsers. |
 | `client/vercel.json`, `admin/vercel.json` | Vercel routing / serverless `/api/share` | If moved off Vercel, `client/api/share.ts` (crawler OG tags) will not execute on static-only hosts without an equivalent Edge/Node proxy. |
 | `client/src/components/Hero.tsx`, `data/products.ts`, `data/studioModels.ts`, `client/api/share.ts` | `https://storage.googleapis.com/dala-prod-public-storage/...` | Seed/hero images depend on an external Google Cloud Storage bucket outside the repo. |
@@ -93,7 +93,7 @@ No secret values are displayed in this document. Variable presence in `server/.e
 ## 3. Domain and DNS Requirements
 
 ### 3.1 Custom Domain Transition Considerations
-- **Current URLs:** `https://yosephdesign.vercel.app` (storefront), `https://yoseph-design-admin.vercel.app` (admin), Render URL (API).
+- **Current URLs:** `https://www.yoza.et` (storefront), `https://admin.yoza.et` (admin), `https://api.yoza.et` (API).
 - **CORS Restrictions:** Currently `cors({ origin: true })` (`server/src/index.ts:52`) allows any origin. When restricted for production, it must explicitly allow the custom storefront origin (both apex and `www`), the custom admin origin, and local dev origins if needed.
 - **Authentication & Cookies:** No HTTP cookies are used (`localStorage` + `Authorization: Bearer` headers). Therefore, cookie `Domain`, `SameSite`, and cross-subdomain cookie sharing issues do **not** apply unless auth is later refactored to `HttpOnly` cookies.
 - **Email Domain Requirements:** Currently `RESEND_FROM` falls back to `onboarding@resend.dev`. Sending from e.g. `noreply@example.com.et` via Resend requires adding DNS verification records (DKIM TXT + SPF MX/TXT) provided by Resend.

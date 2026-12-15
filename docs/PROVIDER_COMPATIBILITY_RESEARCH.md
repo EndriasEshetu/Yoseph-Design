@@ -1,7 +1,7 @@
-# Provider Compatibility & Cost Research — Yoseph Design
+# Provider Compatibility & Cost Research — Yoza
 
 **Assessment Date:** December 10, 2026  
-**Objective:** Factual, non-prescriptive compatibility assessment of Yoseph Design's technical requirements against 8 hosting categories, local Ethiopian providers (Ethio Telecom, Yegara Host), and international cloud/SaaS providers.
+**Objective:** Factual, non-prescriptive compatibility assessment of Yoza's technical requirements against 8 hosting categories, local Ethiopian providers (Ethio Telecom, Yegara Host), and international cloud/SaaS providers.
 
 > [!IMPORTANT]
 > **Neutrality & Verification Notice:** This document does **not** recommend or select a hosting provider, package, or budget. Capabilities not confirmed in official provider documentation are marked **"Not verified"**, and unpublished/quote-based prices are marked **"Quotation required"**.
@@ -37,7 +37,7 @@
   - Built on Huawei Cloud Stack in local Addis Ababa data centers (supporting local Ethiopian data residency).
   - Provides **Elastic Cloud Servers (ECS)** (configurable vCPU, RAM, Linux/Windows OS), **Virtual Private Clouds (VPC)**, **Elastic Volume Service (EVS)** block storage, **Elastic IPs (EIP)**, Security Groups, object storage buckets, and Cloud Backup/Snapshots (CSBS/VBS).
 
-### 2.2 Technical Compatibility with Yoseph Design
+### 2.2 Technical Compatibility with Yoza
 - **Domain (`.et` / `.com.et`):** Compatible with any frontend/backend host via nameserver delegation or DNS A/CNAME records.
 - **Ethio Telecom Shared Hosting (Plesk):** Can serve static `admin/dist` and basic `client/dist` SPA files (with rewrite rules), **cannot** host MongoDB, and **cannot** reliably host `server/` if Node.js runtime is unavailable.
 - **Telecloud ECS (Cloud VPS):** Fully capable of hosting the Node.js `server/`, Nginx reverse proxy, `client/dist`, `admin/dist`, and optionally local MongoDB (on >=4 GB RAM instances).
@@ -75,7 +75,7 @@
   - Yegara **does not register `.et` or `.com.et` domains** (must be registered via Ethio Telecom and pointed to Yegara nameservers).
   - Yegara does **not** sell `.com` domains standalone without a hosting plan.
 
-### 3.2 Technical Compatibility with Yoseph Design
+### 3.2 Technical Compatibility with Yoza
 - **Yegara Premium Shared Hosting:**
   - Can host `admin/dist` and `client/dist` static files (without `/api/share` serverless Node execution unless routed via cPanel Node.js).
   - Limited fit for `server/`: Mongoose default `maxPoolSize: 100` would need explicit reduction (`maxPoolSize: 5–10`), `100 MB` in-memory Multer uploads risk hitting cPanel CloudLinux LVE memory limits, and shared Node.js passenger recycling clears in-memory `_cachedToken`.
@@ -117,7 +117,7 @@ All pricing below reflects verified published information from official provider
 
 ## 5. Key Cost & Architecture Observations (Factual Only)
 
-1. **Vercel Hobby Terms:** Vercel's published Hobby tier explicitly restricts usage to **non-commercial, personal projects**. An active e-commerce storefront (`Yoseph Design`) operating commercially falls outside Hobby terms and requires a commercial tier (e.g., Vercel Pro at $20/seat/month) or an alternative host allowing commercial traffic on free/paid tiers.
+1. **Vercel Hobby Terms:** Vercel's published Hobby tier explicitly restricts usage to **non-commercial, personal projects**. An active e-commerce storefront (`Yoza`) operating commercially falls outside Hobby terms and requires a commercial tier (e.g., Vercel Pro at $20/seat/month) or an alternative host allowing commercial traffic on free/paid tiers.
 2. **Cloudinary Bandwidth vs. 100 MB 3D Models:** Because `server/` allows 3D model uploads up to `100 MB` on Cloudinary `raw` storage and `GET /api/models/:productId/download` points clients to Cloudinary, **10 downloads of a 100 MB file consume 1 GB = 1 Cloudinary credit** (out of 25 total monthly credits on the Free plan). High 3D download volume will rapidly exhaust Cloudinary Free bandwidth credits compared to zero-egress object storage (e.g., Cloudflare R2).
 3. **Render Free Tier vs. Admin Auth:** Render's Free Web Service ($0) uses 512 MB RAM and spins down after 15 minutes of inactivity. Spin-downs immediately wipe `_cachedToken` in `server/src/index.ts`, logging out the admin, and 512 MB RAM leaves tight headroom for 100 MB `multer.memoryStorage()` upload buffers.
 4. **Payment Currency & Local Constraints in Ethiopia:** Ethio Telecom and Yegara Host accept ETB via local channels (CBE, Telebirr), whereas international SaaS providers (Vercel, Render, MongoDB Atlas, Cloudinary, Resend, AbstractAPI, DigitalOcean, Cloudflare) generally require USD international credit/debit cards.

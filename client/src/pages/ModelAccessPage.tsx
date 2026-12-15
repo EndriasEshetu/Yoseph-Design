@@ -10,11 +10,12 @@ import { Box, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useClientAuthStore } from "../store/clientAuthStore";
 import { useDocumentMetadata } from "../hooks/useDocumentMetadata";
+import { SITE_NAME } from "../config/site";
 
 export const ModelAccessPage = () => {
   useDocumentMetadata(
-    "3D Client Access | Yoseph Design",
-    "Sign in or register for access to purchased 3D model downloads from Yoseph Design.",
+    `3D Client Access | ${SITE_NAME}`,
+    `Sign in or register for access to purchased 3D model downloads from ${SITE_NAME}.`,
   );
 
   const location = useLocation();
@@ -96,7 +97,7 @@ export const ModelAccessPage = () => {
             </p>
           </div>
           <p className="text-xs uppercase tracking-[0.2em] text-white/70">
-            Yoseph Design
+            {SITE_NAME}
           </p>
         </section>
 

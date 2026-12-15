@@ -1,9 +1,9 @@
-# Yoseph Design
+# Yoza
 
 > **Architectural furniture e-commerce & 3D design studio** — A production-ready full-stack monorepo with a public storefront, admin dashboard, and REST API.
 
 **Live:**
-https://yosephdesign.vercel.app
+https://www.yoza.et
 
 ---
 

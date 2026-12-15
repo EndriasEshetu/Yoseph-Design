@@ -20,7 +20,7 @@ const termsSections = [
     icon: Sparkles,
     title: "Content and Intellectual Property",
     content:
-      "All content on this website, including text, images, branding, and design elements, is owned by Yoseph Design or used with permission. You may not copy, reproduce, or redistribute content without prior written consent.",
+      "All content on this website, including text, images, branding, and design elements, is owned by Yoza or used with permission. You may not copy, reproduce, or redistribute content without prior written consent.",
   },
   {
     icon: ShieldCheck,
@@ -50,8 +50,8 @@ const termsSections = [
 
 export const TermsOfServicePage = () => {
   useDocumentMetadata(
-    "Terms of Service | Yoseph Design",
-    "Review the terms for using the Yoseph Design website and its services.",
+    "Terms of Service | Yoza",
+    "Review the terms for using the Yoza website and its services.",
   );
 
   return (
@@ -73,7 +73,7 @@ export const TermsOfServicePage = () => {
               Terms that govern use of this website.
             </h1>
             <p className="mt-5 text-[15px] md:text-base leading-8 text-neutral-600 max-w-2xl">
-              These terms explain how you may use the Yoseph Design website and
+              These terms explain how you may use the Yoza website and
               the expectations that apply when accessing our content or
               contacting us through the site.
             </p>

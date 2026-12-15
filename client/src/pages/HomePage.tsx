@@ -6,12 +6,13 @@ import {
   getCanonicalSiteUrl,
   useDocumentMetadata,
 } from '../hooks/useDocumentMetadata';
+import { SITE_NAME } from '../config/site';
 
 export const HomePage = () => {
   const description =
-    'Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by Yoseph Design.';
+    `Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by ${SITE_NAME}.`;
   const siteUrl = getCanonicalSiteUrl();
-  useDocumentMetadata('Yoseph Design | Architectural Furniture', description, '/');
+  useDocumentMetadata(`${SITE_NAME} | Architectural Furniture`, description, '/');
 
   return (
     <>
@@ -19,7 +20,7 @@ export const HomePage = () => {
         data={{
           '@context': 'https://schema.org',
           '@type': 'Organization',
-          name: 'Yoseph Design',
+          name: SITE_NAME,
           url: siteUrl,
           logo: `${siteUrl}/favicon.png`,
           description,
@@ -42,7 +43,7 @@ export const HomePage = () => {
                 <img src={yosephImage} alt="Yoseph" width={896} height={1195} loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <p className="text-sm font-medium uppercase tracking-widest text-neutral-600">
-                Yoseph Design
+                {SITE_NAME}
               </p>
             </div>
          </div>

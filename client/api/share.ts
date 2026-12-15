@@ -84,9 +84,9 @@ const FALLBACK_PRODUCTS: ShareProduct[] = [
   },
 ];
 
-const SITE_NAME = "Yoseph Design";
+const SITE_NAME = "Yoza";
 const DEFAULT_DESCRIPTION =
-  "Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by Yoseph Design.";
+  "Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by Yoza.";
 
 const CRAWLER_UA_REGEX =
   /(bot|crawl|spider|slurp|facebookexternalhit|facebot|meta-externalagent|whatsapp|telegram|twitter|linkedin|discord|slack|pinterest|applebot|embedly|quora|outbrain|vkshare|w3c_validator|skypeuripreview|bitly|flipboard|reddit|google-inspectiontool|bingpreview|preview|bytespider|mastodon|bluesky|opengraph|metatags|iframely|unfurl|linkpreview|curl|wget)/i;
@@ -111,7 +111,7 @@ function getOrigin(req: ShareRequest): string {
   const host =
     getHeaderValue(req.headers, "x-forwarded-host") ||
     getHeaderValue(req.headers, "host") ||
-    "yosephdesign.com";
+    "www.yoza.et";
   return `${protocol}://${host}`;
 }
 
@@ -323,7 +323,7 @@ export default async function handler(req: ShareRequest, res: ShareResponse) {
       <h1>${escapeHtml(product ? product.name : SITE_NAME)}</h1>
       <p>${escapeHtml(description)}</p>
       <img src="${escapeHtml(resolvedImage)}" alt="${escapeHtml(imageAlt)}" />
-      <p><a href="${escapeHtml(appUrl)}">View in Yoseph Design</a></p>
+      <p><a href="${escapeHtml(appUrl)}">View in Yoza</a></p>
     </main>
   </body>
 </html>`);

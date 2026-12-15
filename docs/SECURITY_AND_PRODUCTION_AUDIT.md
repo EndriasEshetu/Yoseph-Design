@@ -1,4 +1,4 @@
-# Security and Production Readiness Audit — Yoseph Design
+# Security and Production Readiness Audit — Yoza
 
 **Assessment Date:** December 10, 2026  
 **Methodology:** Read-only static source inspection across `client/`, `admin/`, `server/`, root configurations, and `npm audit` / `npm audit --omit=dev` execution. Zero source files were modified.

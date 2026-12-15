@@ -11,34 +11,35 @@ import {
 import { Mail, MapPin, Phone, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { API_URL } from "../config";
-import logoImage from "../assets/logo-profile.png";
+import logoImage from "../assets/yoza-logo.png";
+import { CONTACT_EMAIL, SITE_NAME, SOCIAL_LINKS } from "../config/site";
 
 const socialLinks = [
   {
     name: "TikTok",
     icon: SiTiktok,
-    href: "https://www.tiktok.com/@yosephdesign",
+    href: SOCIAL_LINKS.tiktok,
   },
   {
     name: "Instagram",
     icon: FaInstagram,
-    href: "https://www.instagram.com/yosephdesign",
+    href: SOCIAL_LINKS.instagram,
   },
   {
     name: "YouTube",
     icon: FaYoutube,
-    href: "https://www.youtube.com/@yosephdesign1",
+    href: SOCIAL_LINKS.youtube,
   },
-  { name: "Facebook", icon: FaFacebookF, href: "#" },
+  { name: "Facebook", icon: FaFacebookF, href: SOCIAL_LINKS.facebook },
   {
     name: "LinkedIn",
     icon: FaLinkedinIn,
-    href: "https://www.linkedin.com/in/yosephdesign",
+    href: SOCIAL_LINKS.linkedin,
   },
   {
     name: "Telegram",
     icon: FaTelegramPlane,
-    href: "https://t.me/yosephdesign",
+    href: SOCIAL_LINKS.telegram,
   },
 ];
 
@@ -126,11 +127,11 @@ export const Footer = () => {
             <Link to="/" className="inline-flex items-center gap-3 mb-4 group">
               <img
                 src={logoImage}
-                alt="Yoseph Design"
+                alt="Yoza logo"
                 className="h-14 w-14 rounded-full object-cover group-hover:opacity-90 transition-opacity"
               />
               <span className="text-xl font-bold tracking-tighter uppercase group-hover:opacity-70 transition-opacity">
-                Yoseph-Design
+                {SITE_NAME}
               </span>
             </Link>
             <p className="text-neutral-400 text-sm leading-relaxed mb-6">
@@ -322,10 +323,10 @@ export const Footer = () => {
               <li className="flex items-center gap-3">
                 <Mail size={18} className="shrink-0" />
                 <a
-                  href="https://mail.google.com/mail/?view=cm&to=yosephdesign@gmail.com"
+                  href={SOCIAL_LINKS.email}
                   className="hover:text-amber-400 transition-colors"
                 >
-                  yosephdesign@gmail.com
+                  {CONTACT_EMAIL}
                 </a>
               </li>
             </ul>
@@ -338,7 +339,7 @@ export const Footer = () => {
         <div className="container mx-auto px-4 md:px-6 py-6">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-xs text-neutral-500">
-              © 2026 Yoseph-Design. All rights reserved.
+              © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
             </p>
             <div className="flex gap-6 text-xs text-neutral-500">
               <Link

@@ -8,7 +8,8 @@ import { SiTiktok } from 'react-icons/si';
 import { FaInstagram, FaYoutube, FaFacebookF, FaLinkedinIn, FaTelegramPlane } from 'react-icons/fa';
 import { Product } from '../data/products';
 import { StudioModel } from '../data/studioModels';
-import logoImage from '../assets/yoseph-logo.png';
+import logoImage from '../assets/yoza-logo.png';
+import { SITE_NAME, SOCIAL_LINKS } from '../config/site';
 import {
   useStudioCategory,
   STUDIO_CATEGORIES,
@@ -18,13 +19,13 @@ import { useStudio } from '../context/StudioContext';
 import { cldImage } from '../lib/cloudinaryImages';
 
 const socialLinks = [
-  { name: "TikTok", icon: SiTiktok, href: "https://www.tiktok.com/@yosephdesign" },
-  { name: "Instagram", icon: FaInstagram, href: "https://www.instagram.com/yosephdesign" },
-  { name: "YouTube", icon: FaYoutube, href: "https://www.youtube.com/@yosephdesign1" },
-  { name: "Facebook", icon: FaFacebookF, href: "#" },
-  { name: "LinkedIn", icon: FaLinkedinIn, href: "https://www.linkedin.com/in/yosephdesign" },
-  { name: "Telegram", icon: FaTelegramPlane, href: "https://t.me/yosephdesign" },
-  { name: "Email", icon: Mail, href: "https://mail.google.com/mail/?view=cm&to=yosephdesign@gmail.com" }
+  { name: "TikTok", icon: SiTiktok, href: SOCIAL_LINKS.tiktok },
+  { name: "Instagram", icon: FaInstagram, href: SOCIAL_LINKS.instagram },
+  { name: "YouTube", icon: FaYoutube, href: SOCIAL_LINKS.youtube },
+  { name: "Facebook", icon: FaFacebookF, href: SOCIAL_LINKS.facebook },
+  { name: "LinkedIn", icon: FaLinkedinIn, href: SOCIAL_LINKS.linkedin },
+  { name: "Telegram", icon: FaTelegramPlane, href: SOCIAL_LINKS.telegram },
+  { name: "Email", icon: Mail, href: SOCIAL_LINKS.email }
 ];
 
 interface HeaderProps {
@@ -136,7 +137,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
       <div className="bg-neutral-900 text-white text-[10px] uppercase tracking-[0.2em] py-2">
         <div className="container mx-auto px-4 md:px-6 flex items-center justify-between">
           <span className="hidden sm:inline">Your Dream Home Begins With Great Design.</span>
-          <span className="sm:hidden flex-1 text-center">Yoseph Designs</span>
+          <span className="sm:hidden flex-1 text-center">{SITE_NAME}</span>
           <div className="flex items-center gap-3">
             {socialLinks.map((social) => (
               <a
@@ -166,10 +167,10 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
           <Link to="/" className="flex items-center gap-2 group shrink-0">
             <img 
               src={logoImage} 
-              alt="Yoseph Design" 
+              alt="Yoza logo"
               className="h-12 w-12 sm:h-14 sm:w-14 rounded-full object-cover border-2 border-neutral-200 shadow-md group-hover:shadow-lg group-hover:border-neutral-300 transition-all"
             />
-            <span className="hidden sm:inline text-xl font-bold tracking-tighter uppercase group-hover:opacity-70 transition-opacity">Yoseph-Design</span>
+            <span className="hidden sm:inline text-xl font-bold tracking-tighter uppercase group-hover:opacity-70 transition-opacity">{SITE_NAME}</span>
           </Link>
 
           {/* Search Bar - Desktop */}

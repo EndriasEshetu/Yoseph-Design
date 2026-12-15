@@ -1,5 +1,6 @@
 import { SITE_URL } from "../config";
 import { Product } from "../data/products";
+import { SITE_NAME } from "../config/site";
 
 export type SocialSharePlatform =
   | "tiktok"
@@ -264,7 +265,7 @@ function buildShareablePayload(
     return null;
   }
 
-  const title = `${product.name} | Yoseph Design`;
+  const title = `${product.name} | ${SITE_NAME}`;
   const textWithUrl = buildProductShareText(product, {
     includeDescription: true,
     includeUrl: true,

@@ -2,7 +2,7 @@
 
 ## 1. Prepare domains and secrets
 
-Choose the public origins for the storefront, admin dashboard, and API. The examples below use `https://yosephdesign.com`, `https://admin.yosephdesign.com`, and `https://api.yosephdesign.com`.
+Choose the public origins for the storefront, admin dashboard, and API. The examples below use `https://www.yoza.et`, `https://admin.yoza.et`, and `https://api.yoza.et`.
 
 Do not commit real credentials. Use the `.env.example` files as local templates and enter production values in the hosting dashboards.
 
@@ -14,7 +14,7 @@ Do not commit real credentials. Use the `.env.example` files as local templates 
 4. Enter the Render environment variables listed below. Set `NODE_ENV` to `production` and set `ALLOWED_ORIGINS` to the exact comma-separated storefront/admin origins.
 5. Deploy and wait for the service health check to pass. Render supplies `PORT` automatically; do not override it.
 6. Add the custom API domain in Render if using one, then configure the DNS records Render provides. Wait for TLS to become active.
-7. Verify `https://api.yosephdesign.com/api/health` returns `{"ok":true,...}` (or use the generated `*.onrender.com` hostname until the custom domain is ready).
+7. Verify `https://api.yoza.et/api/health` returns `{"ok":true,...}` (or use the generated `*.onrender.com` hostname until the custom domain is ready).
 
 ### Render environment variables
 
@@ -26,8 +26,9 @@ Set these in the Render service dashboard; `render.yaml` intentionally contains 
 - `CLOUDINARY_API_SECRET`
 - `ADMIN_TOKEN_SECRET` (at least 32 random characters)
 - `CLIENT_TOKEN_SECRET` (long random secret)
-- `ALLOWED_ORIGINS` (for example `https://yosephdesign.com,https://www.yosephdesign.com,https://admin.yosephdesign.com`)
-- `CLIENT_URL` (storefront origin, for example `https://yosephdesign.com`)
+- `ALLOWED_ORIGINS` (for example `https://yoza.et,https://www.yoza.et,https://admin.yoza.et`)
+- `CLIENT_URL` (storefront origin, for example `https://www.yoza.et`)
+- `SITE_URL` (canonical storefront origin, for example `https://www.yoza.et`)
 - `RESEND_API_KEY`
 - `RESEND_FROM_EMAIL`
 - `RESEND_FROM` (legacy fallback for product announcements; prefer `RESEND_FROM_EMAIL`)
@@ -50,8 +51,8 @@ The server disables Mongoose `autoIndex` in production so deployments do not tri
 
 ### Storefront Vercel environment variables
 
-- `VITE_API_URL` (public API origin, e.g. `https://api.yosephdesign.com`)
-- `VITE_SITE_URL` (canonical storefront origin, e.g. `https://yosephdesign.com`)
+- `VITE_API_URL` (public API origin, e.g. `https://api.yoza.et`)
+- `VITE_SITE_URL` (canonical storefront origin, e.g. `https://www.yoza.et`)
 - `API_URL` (API origin available to the `/api/share` serverless function)
 - `SITE_URL` (canonical storefront origin used by `/api/share` for crawler URLs)
 
@@ -76,4 +77,4 @@ The share function uses the API URL environment variable and `SITE_URL` for its 
 - Check response headers on both Vercel deployments for `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Content-Security-Policy`.
 - Confirm storefront API requests succeed and the API's CORS allowlist contains every deployed frontend origin.
 
-Both `vercel.json` files allow the Render service hostnames `yoseph-design-api.onrender.com` and `yosephdesign1.onrender.com`, and the custom API hostname `api.yosephdesign.com`, in `connect-src`. If the API uses a different hostname, update both CSP values before deploying the frontends. The storefront CSP also allows the Google Docs viewer frame; the admin CSP does not allow framing.
+Both `vercel.json` files allow the Render service hostnames `yoseph-design-api.onrender.com` and `yosephdesign1.onrender.com`, and the custom API hostname `api.yoza.et`, in `connect-src`. If the API uses a different hostname, update both CSP values before deploying the frontends. The storefront CSP also allows the Google Docs viewer frame; the admin CSP does not allow framing.

@@ -6,10 +6,11 @@ import {
   getShareBaseUrl,
   resolveAbsoluteUrl,
 } from "../lib/productShare";
+import { SITE_NAME } from "../config/site";
 
-const DEFAULT_TITLE = "Yoseph Design";
+const DEFAULT_TITLE = SITE_NAME;
 const DEFAULT_DESCRIPTION =
-  "Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by Yoseph Design.";
+  `Architectural furniture and 3D design studio. Explore timeless furniture, lighting, and bespoke interior pieces by ${SITE_NAME}.`;
 
 function setMetaTag(
   attr: "property" | "name",

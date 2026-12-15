@@ -11,6 +11,11 @@ import { toast } from "sonner";
 import { STUDIO_CATEGORIES } from "../context/StudioCategoryContext";
 import { API_URL } from "../config";
 import { useDocumentMetadata } from "../hooks/useDocumentMetadata";
+import {
+  CONTACT_EMAIL,
+  SITE_NAME,
+  SOCIAL_LINKS,
+} from "../config/site";
 
 /** Matches homepage collection sidebar + 3D filter (Footer labels). */
 const SHOP_CATEGORY_OPTIONS = [
@@ -27,8 +32,8 @@ const STUDIO_CATEGORY_OPTIONS = STUDIO_CATEGORIES.filter((c) => c.id !== "all");
 
 export const ContactPage = () => {
   useDocumentMetadata(
-    "Contact Yoseph Design | Inquiries and Projects",
-    "Contact Yoseph Design about furniture, interiors, architectural projects, or other inquiries.",
+    `Contact ${SITE_NAME} | Inquiries and Projects`,
+    `Contact ${SITE_NAME} about furniture, interiors, architectural projects, or other inquiries.`,
   );
 
   const [formData, setFormData] = useState({
@@ -315,10 +320,10 @@ export const ContactPage = () => {
                     Email
                   </span>
                   <a
-                    href="https://mail.google.com/mail/?view=cm&to=yosephdesign@gmail.com"
+                    href={SOCIAL_LINKS.email}
                     className="hover:text-amber-600 transition-colors"
                   >
-                    yosephdesign@gmail.com
+                    {CONTACT_EMAIL}
                   </a>
                 </div>
               </li>
