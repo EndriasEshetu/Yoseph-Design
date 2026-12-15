@@ -90,7 +90,7 @@
   - `/terms` (`TermsOfServicePage`)
   - `/3d-access` (`ModelAccessPage` — `?mode=login|register`)
   - `*` (redirects to `/`)
-- **API Integrations:** All requests use native `fetch` against `API_URL` (`client/src/config.ts`, defaulting to `http://localhost:4000`):
+- **API Integrations:** All requests use native `fetch` against `API_URL` (`client/src/config.ts`); development uses `http://localhost:<port>`, production uses `https://api.yoza.et` via `VITE_API_URL`:
   - `GET /api/products` (`ShopContext`)
   - `GET /api/studio-models` (`StudioContext`, falls back to static `STUDIO_MODELS` on failure)
   - `POST /api/orders` (`ShopContext`, attaches `Bearer` client token if signed in)

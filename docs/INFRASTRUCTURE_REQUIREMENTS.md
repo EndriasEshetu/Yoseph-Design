@@ -106,7 +106,7 @@ No secret values are displayed in this document. Variable presence in `server/.e
 
 | Record Type | Technical Purpose |
 | :--- | :--- |
-| **A** | Maps a domain or subdomain (e.g., apex `example.com.et` or `api.example.com.et`) directly to an IPv4 address (e.g., a VPS or reverse proxy IP). |
+| **A** | Maps a domain or subdomain (e.g., apex `yoza.et` or `api.yoza.et`) directly to an IPv4 address (e.g., a VPS or reverse proxy IP). |
 | **CNAME** | Creates an alias from a subdomain (e.g., `www`, `admin`, or `api`) to another hostname (e.g., `cname.vercel-dns.com` or `your-app.onrender.com`). Cannot typically be placed on the zone apex (`@`). |
 | **MX** | Specifies the mail servers responsible for receiving email for your domain (required for business email and used by external spam filters and `dns.resolveMx`). |
 | **TXT** | Holds arbitrary text strings used for domain ownership verification (Vercel, Render, Google Workspace, Resend) and email authentication policies. |
@@ -114,17 +114,17 @@ No secret values are displayed in this document. Variable presence in `server/.e
 | **DKIM** | A cryptographic TXT/CNAME record publishing the public key used by receiving mail servers to verify that outgoing emails were signed by an authorized sender (e.g., Resend or mail provider) and not altered. |
 | **DMARC** | A TXT record at `_dmarc.<domain>` instructing receiving servers how to handle emails that fail SPF/DKIM (`p=none`, `quarantine`, or `reject`) and where to send reports. |
 
-### 3.3 Illustrative Sample DNS Structure (`.com.et`)
+### 3.3 Illustrative Sample DNS Structure (`yoza.et`)
 
 > [!IMPORTANT]
-> The domain `example.com.et` below is strictly illustrative. Actual record targets depend on the chosen hosting and email providers.
+> The domain `yoza.et` below reflects the configured domain. Actual record targets depend on the chosen hosting and email providers.
 
 | Host / Name | Type | Illustrative Value / Target | Purpose |
 | :--- | :--- | :--- | :--- |
 | `@` | `A` or `ALIAS` | `<Frontend_Edge_IP>` (e.g., Vercel Anycast IP `76.76.21.21` or VPS IP) | Apex domain redirect/serve |
-| `www` | `CNAME` (or `A`) | `<storefront-host-target>` (e.g., `cname.vercel-dns.com.` or VPS IP) | Storefront (`https://www.example.com.et`) |
-| `admin` | `CNAME` (or `A`) | `<admin-host-target>` (e.g., `cname.vercel-dns.com.` or VPS IP) | Admin dashboard (`https://admin.example.com.et`) |
-| `api` | `CNAME` (or `A`) | `<backend-host-target>` (e.g., `yoseph-api.onrender.com.` or VPS IP) | Express API (`https://api.example.com.et`) |
+| `www` | `CNAME` (or `A`) | `<storefront-host-target>` (e.g., `cname.vercel-dns.com.` or VPS IP) | Storefront (`https://www.yoza.et`) |
+| `admin` | `CNAME` (or `A`) | `<admin-host-target>` (e.g., `cname.vercel-dns.com.` or VPS IP) | Admin dashboard (`https://admin.yoza.et`) |
+| `api` | `CNAME` (or `A`) | `<backend-host-target>` (e.g., `yoseph-api.onrender.com.` or VPS IP) | Express API (`https://api.yoza.et`) |
 | `@` | `MX` | `10 <mail-provider-mx1>` / `20 <mail-provider-mx2>` | Inbound business email routing |
 | `@` | `TXT` | `v=spf1 include:<mail-provider> ~all` | Authorize business mail sender |
 | `send` (or provider subdomain) | `MX` / `TXT` | `<Resend SPF/DKIM records>` | Authorize Resend transactional emails without polluting root SPF |

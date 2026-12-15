@@ -65,8 +65,8 @@
 ## 7. Deployment Requirements
 - [ ] **Configure Backend Environment Variables:** Set `PORT`, `MONGODB_URI`, `TOKEN_SECRET`, `CLIENT_TOKEN_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLIENT_URL`, `RESEND_API_KEY`, `RESEND_FROM`, `ABSTRACTAPI_EMAIL_KEY`, and `ALLOWED_ORIGINS`.
 - [ ] **Configure Frontend Build Variables:**
-  - Storefront: `VITE_API_URL=https://api.<domain>`, `VITE_SITE_URL=https://www.<domain>`, plus `API_URL=https://api.<domain>` for `/api/share` serverless function.
-  - Admin: `VITE_API_URL=https://api.<domain>`, `VITE_STORE_URL=https://www.<domain>`.
+  - Storefront: `VITE_API_URL=https://api.yoza.et`, `VITE_SITE_URL=https://www.yoza.et`, plus `API_URL=https://api.yoza.et` for `/api/share` serverless function.
+  - Admin: `VITE_API_URL=https://api.yoza.et`, `VITE_STORE_URL=https://www.yoza.et`.
 - [ ] **Build & Start Verification:**
   - Run `npm ci` at monorepo root.
   - Build `client`, `admin`, and `server` cleanly with zero TypeScript errors.
