@@ -20,7 +20,7 @@ export type PaymentMethod =
   | "telebirr"
   | "cbe"
   | "cash_on_delivery"
-  | "bank_transfer";
+  | "other_bank";
 
 export interface DeliveryDetails {
   method: DeliveryMethod;

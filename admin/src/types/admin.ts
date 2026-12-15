@@ -12,7 +12,7 @@ export type PaymentMethod =
   | "telebirr"
   | "cbe"
   | "cash_on_delivery"
-  | "bank_transfer";
+  | "other_bank";
 export type PaymentStatus = "unpaid" | "paid" | "refunded";
 
 export interface DeliveryInfo {

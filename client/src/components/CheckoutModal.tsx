@@ -4,17 +4,13 @@ import { X, Truck, Phone } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useShop } from "../context/ShopContext";
 import { toast } from "sonner";
-import type {
-  DeliveryMethod,
-  PaymentMethod,
-} from "../context/ShopContext";
+import type { DeliveryMethod, PaymentMethod } from "../context/ShopContext";
 
 const PAYMENT_INSTRUCTIONS: Record<PaymentMethod, string> = {
-  telebirr: "Send payment to Telebirr number {{TELEBIRR_NUMBER}}.",
-  cbe: "Transfer to CBE account {{CBE_ACCOUNT_NUMBER}}.",
+  telebirr: "Send payment to Telebirr number +251947263021.",
+  cbe: "Transfer to CBE account 1000258682177.",
   cash_on_delivery: "Pay in cash when your order is delivered.",
-  bank_transfer:
-    "Transfer to {{BANK_NAME}} account {{BANK_ACCOUNT_NUMBER}}.",
+  other_bank: "Other bank transfer is currently not available.",
 };
 
 export const CheckoutModal = ({
@@ -49,10 +45,7 @@ export const CheckoutModal = ({
       );
       return;
     }
-    if (
-      formData.deliveryMethod === "delivery" &&
-      !formData.address.trim()
-    ) {
+    if (formData.deliveryMethod === "delivery" && !formData.address.trim()) {
       toast.error("An address is required for delivery.");
       return;
     }
@@ -194,61 +187,61 @@ export const CheckoutModal = ({
                 </h3>
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-neutral-600">
-                  Delivery Method
+                    Delivery Method
                   </label>
                   <select
-                  className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm bg-white"
-                  value={formData.deliveryMethod}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      deliveryMethod: e.target.value as DeliveryMethod,
-                    })
-                  }
+                    className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm bg-white"
+                    value={formData.deliveryMethod}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        deliveryMethod: e.target.value as DeliveryMethod,
+                      })
+                    }
                   >
-                  <option value="delivery">Delivery</option>
-                  <option value="pickup">Pickup</option>
+                    <option value="delivery">Delivery</option>
+                    <option value="pickup">Pickup</option>
                   </select>
                 </div>
                 {formData.deliveryMethod === "delivery" && (
                   <>
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-neutral-600">
-                      City
-                    </label>
-                    <input
-                      className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
-                      value={formData.city}
-                      onChange={(e) =>
-                        setFormData({ ...formData, city: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold text-neutral-600">
-                      Delivery Address
-                    </label>
-                    <input
-                      required
-                      className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
-                      value={formData.address}
-                      onChange={(e) =>
-                        setFormData({ ...formData, address: e.target.value })
-                      }
-                    />
-                  </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] uppercase font-bold text-neutral-600">
+                        City
+                      </label>
+                      <input
+                        className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                        value={formData.city}
+                        onChange={(e) =>
+                          setFormData({ ...formData, city: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[10px] uppercase font-bold text-neutral-600">
+                        Delivery Address
+                      </label>
+                      <input
+                        required
+                        className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                        value={formData.address}
+                        onChange={(e) =>
+                          setFormData({ ...formData, address: e.target.value })
+                        }
+                      />
+                    </div>
                   </>
                 )}
                 <div className="space-y-1">
                   <label className="text-[10px] uppercase font-bold text-neutral-600">
-                  Notes (optional)
+                    Notes (optional)
                   </label>
                   <textarea
-                  className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm resize-y"
-                  value={formData.notes}
-                  onChange={(e) =>
-                    setFormData({ ...formData, notes: e.target.value })
-                  }
+                    className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm resize-y"
+                    value={formData.notes}
+                    onChange={(e) =>
+                      setFormData({ ...formData, notes: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -262,21 +255,23 @@ export const CheckoutModal = ({
                   className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm bg-white"
                   value={formData.paymentMethod}
                   onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    paymentMethod: e.target.value as PaymentMethod | "",
-                  })
+                    setFormData({
+                      ...formData,
+                      paymentMethod: e.target.value as PaymentMethod | "",
+                    })
                   }
                 >
                   <option value="">Select a payment method</option>
                   <option value="telebirr">Telebirr</option>
                   <option value="cbe">CBE</option>
                   <option value="cash_on_delivery">Cash on delivery</option>
-                  <option value="bank_transfer">Bank transfer</option>
+                  <option value="other_bank">
+                    Other bank transfer (currently unavailable)
+                  </option>
                 </select>
                 {formData.paymentMethod && (
                   <p className="text-xs text-neutral-500">
-                  {PAYMENT_INSTRUCTIONS[formData.paymentMethod]}
+                    {PAYMENT_INSTRUCTIONS[formData.paymentMethod]}
                   </p>
                 )}
               </div>

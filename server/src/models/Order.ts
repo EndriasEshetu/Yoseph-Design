@@ -12,7 +12,7 @@ export type PaymentMethod =
   | "telebirr"
   | "cbe"
   | "cash_on_delivery"
-  | "bank_transfer";
+  | "other_bank";
 export type PaymentStatus = "unpaid" | "paid" | "refunded";
 
 export interface IDeliveryInfo {
@@ -102,7 +102,7 @@ const OrderSchema = new Schema<IOrder>(
     delivery: { type: DeliveryInfoSchema },
     paymentMethod: {
       type: String,
-      enum: ["telebirr", "cbe", "cash_on_delivery", "bank_transfer"],
+      enum: ["telebirr", "cbe", "cash_on_delivery", "other_bank"],
     },
     paymentStatus: {
       type: String,

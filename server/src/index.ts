@@ -178,10 +178,7 @@ const MODEL_FILE_EXTENSIONS: Record<string, string[]> = {
 // Admin auth — credentials stored in MongoDB (created via `npm run create-admin -w server`)
 const ADMIN_TOKEN_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
 const rawAdminTokenSecret = process.env.ADMIN_TOKEN_SECRET ?? "";
-if (
-  process.env.NODE_ENV === "production" &&
-  rawAdminTokenSecret.length < 32
-) {
+if (process.env.NODE_ENV === "production" && rawAdminTokenSecret.length < 32) {
   console.error(
     "ADMIN_TOKEN_SECRET must be set and at least 32 characters in production.",
   );
@@ -208,10 +205,7 @@ function getPasswordVersion(passwordSalt: string): string {
   return crypto.createHash("sha256").update(passwordSalt).digest("hex");
 }
 
-function createAdminToken(admin: {
-  id: string;
-  passwordSalt: string;
-}): string {
+function createAdminToken(admin: { id: string; passwordSalt: string }): string {
   const iat = Date.now();
   const payload: AdminAuthPayload = {
     role: "admin",
@@ -454,13 +448,19 @@ function escapeHtml(value: string | number): string {
     '"': "&quot;",
     "'": "&#39;",
   };
-  return String(value).replace(/[&<>"']/g, (character) => replacements[character]);
+  return String(value).replace(
+    /[&<>"']/g,
+    (character) => replacements[character],
+  );
 }
 
 async function sendOrderEmails(order: OrderDoc): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.warn("RESEND_API_KEY is not set. Skipping order emails for", order.id);
+    console.warn(
+      "RESEND_API_KEY is not set. Skipping order emails for",
+      order.id,
+    );
     return;
   }
 
@@ -478,8 +478,7 @@ async function sendOrderEmails(order: OrderDoc): Promise<void> {
     `${order.customer.firstName} ${order.customer.lastName}`.trim();
   const itemsText = order.items
     .map(
-      (item) =>
-        `- ${item.name} — quantity ${item.quantity} — Br ${item.price}`,
+      (item) => `- ${item.name} — quantity ${item.quantity} — Br ${item.price}`,
     )
     .join("\n");
   const itemsHtml = order.items
@@ -522,7 +521,13 @@ async function sendOrderEmails(order: OrderDoc): Promise<void> {
     label: string,
   ) => {
     try {
-      const { error } = await resend.emails.send({ from, to, subject, text, html });
+      const { error } = await resend.emails.send({
+        from,
+        to,
+        subject,
+        text,
+        html,
+      });
       if (error) throw new Error(error.message);
     } catch (error) {
       console.error(`Failed to send ${label} for order ${order.id}:`, error);
@@ -624,71 +629,81 @@ function requireClient(
   next();
 }
 
-app.post("/api/client/auth/register", registerLimiter, async (req, res, next) => {
-  try {
-    const { email, password } = req.body ?? {};
-    if (typeof email !== "string" || typeof password !== "string") {
-      return res.status(400).json({ error: "Email and password are required" });
+app.post(
+  "/api/client/auth/register",
+  registerLimiter,
+  async (req, res, next) => {
+    try {
+      const { email, password } = req.body ?? {};
+      if (typeof email !== "string" || typeof password !== "string") {
+        return res
+          .status(400)
+          .json({ error: "Email and password are required" });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(normalizedEmail)) {
+        return res.status(400).json({ error: "Invalid email format" });
+      }
+      if (password.length < 6) {
+        return res
+          .status(400)
+          .json({ error: "Password must be at least 6 characters" });
+      }
+
+      const exists = await ClientUser.findOne({ email: normalizedEmail });
+      if (exists) {
+        return res.status(409).json({ error: "Email is already registered" });
+      }
+
+      const { hash, salt } = hashPassword(password);
+      const user = await ClientUser.create({
+        email: normalizedEmail,
+        passwordHash: hash,
+        passwordSalt: salt,
+      });
+
+      const token = createClientToken(String(user.id), user.email);
+      return res.status(201).json({
+        token,
+        user: { id: String(user.id), email: user.email, role: "client" },
+      });
+    } catch (err) {
+      next(err);
     }
+  },
+);
 
-    const normalizedEmail = email.trim().toLowerCase();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(normalizedEmail)) {
-      return res.status(400).json({ error: "Invalid email format" });
+app.post(
+  "/api/client/auth/login",
+  clientLoginLimiter,
+  async (req, res, next) => {
+    try {
+      const { email, password } = req.body ?? {};
+      if (typeof email !== "string" || typeof password !== "string") {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      const normalizedEmail = email.trim().toLowerCase();
+      const user = await ClientUser.findOne({ email: normalizedEmail });
+      if (
+        !user ||
+        !verifyPassword(password, user.passwordHash, user.passwordSalt)
+      ) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      const token = createClientToken(String(user.id), user.email);
+      return res.json({
+        token,
+        user: { id: String(user.id), email: user.email, role: "client" },
+      });
+    } catch (err) {
+      next(err);
     }
-    if (password.length < 6) {
-      return res
-        .status(400)
-        .json({ error: "Password must be at least 6 characters" });
-    }
-
-    const exists = await ClientUser.findOne({ email: normalizedEmail });
-    if (exists) {
-      return res.status(409).json({ error: "Email is already registered" });
-    }
-
-    const { hash, salt } = hashPassword(password);
-    const user = await ClientUser.create({
-      email: normalizedEmail,
-      passwordHash: hash,
-      passwordSalt: salt,
-    });
-
-    const token = createClientToken(String(user.id), user.email);
-    return res.status(201).json({
-      token,
-      user: { id: String(user.id), email: user.email, role: "client" },
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-app.post("/api/client/auth/login", clientLoginLimiter, async (req, res, next) => {
-  try {
-    const { email, password } = req.body ?? {};
-    if (typeof email !== "string" || typeof password !== "string") {
-      return res.status(401).json({ error: "Invalid credentials" });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-    const user = await ClientUser.findOne({ email: normalizedEmail });
-    if (
-      !user ||
-      !verifyPassword(password, user.passwordHash, user.passwordSalt)
-    ) {
-      return res.status(401).json({ error: "Invalid credentials" });
-    }
-
-    const token = createClientToken(String(user.id), user.email);
-    return res.json({
-      token,
-      user: { id: String(user.id), email: user.email, role: "client" },
-    });
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
 
 app.get(
   "/api/client/auth/me",
@@ -904,7 +919,9 @@ app.post(
         process.env.CLOUDINARY_CLOUD_NAME === "your_cloud_name"
       ) {
         console.error("Upload failed: Cloudinary is not configured");
-        return res.status(500).json({ error: "Media upload service is not configured" });
+        return res
+          .status(500)
+          .json({ error: "Media upload service is not configured" });
       }
 
       const result = await new Promise<any>((resolve, reject) => {
@@ -952,7 +969,9 @@ app.post(
         process.env.CLOUDINARY_CLOUD_NAME === "your_cloud_name"
       ) {
         console.error("PDF upload failed: Cloudinary is not configured");
-        return res.status(500).json({ error: "Media upload service is not configured" });
+        return res
+          .status(500)
+          .json({ error: "Media upload service is not configured" });
       }
 
       const result = await new Promise<any>((resolve, reject) => {
@@ -981,7 +1000,9 @@ app.post(
 
 // Products (public read; admin write)
 function toPublicProduct(product: ProductDoc) {
-  const modelFiles = (product.modelFiles ?? []).map(({ format }) => ({ format }));
+  const modelFiles = (product.modelFiles ?? []).map(({ format }) => ({
+    format,
+  }));
   return {
     ...product,
     modelFiles,
@@ -1095,7 +1116,7 @@ const createOrderSchema = z.object({
     })
     .optional(),
   paymentMethod: z
-    .enum(["telebirr", "cbe", "cash_on_delivery", "bank_transfer"])
+    .enum(["telebirr", "cbe", "cash_on_delivery", "other_bank"])
     .optional(),
   paymentStatus: z
     .enum(["unpaid", "paid", "refunded"])
@@ -1118,7 +1139,9 @@ app.post("/api/orders", orderLimiter, async (req, res, next) => {
 
     const requestedProductIds = parsed.data.items.map((item) => item.id);
     if (requestedProductIds.some((id) => !mongoose.isObjectIdOrHexString(id))) {
-      return res.status(400).json({ error: "Order contains an invalid product ID" });
+      return res
+        .status(400)
+        .json({ error: "Order contains an invalid product ID" });
     }
     const productIds = [
       ...new Set(
@@ -1130,7 +1153,9 @@ app.post("/api/orders", orderLimiter, async (req, res, next) => {
 
     const products = await Product.find({ _id: { $in: productIds } });
     if (products.length !== productIds.length) {
-      return res.status(400).json({ error: "Order contains an unknown product ID" });
+      return res
+        .status(400)
+        .json({ error: "Order contains an unknown product ID" });
     }
 
     const productsById = new Map(
@@ -1141,7 +1166,9 @@ app.post("/api/orders", orderLimiter, async (req, res, next) => {
       const productId = new mongoose.Types.ObjectId(item.id).toString();
       const product = productsById.get(productId);
       if (!product) {
-        return res.status(400).json({ error: "Order contains an unknown product ID" });
+        return res
+          .status(400)
+          .json({ error: "Order contains an unknown product ID" });
       }
       items.push({
         id: productId,
@@ -1188,31 +1215,27 @@ const updateOrderPaymentSchema = z.object({
   paymentReference: z.string().trim().max(200).optional(),
 });
 
-app.put(
-  "/api/orders/:id/payment",
-  requireAdmin,
-  async (req, res, next) => {
-    try {
-      const parsed = updateOrderPaymentSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return res.status(400).json({
-          error: "Invalid payment update",
-          details: parsed.error.issues,
-        });
-      }
-
-      const updated = await updateOrderPayment(
-        req.params.id,
-        parsed.data.paymentStatus,
-        parsed.data.paymentReference,
-      );
-      if (!updated) return res.status(404).json({ error: "Not found" });
-      res.json(updated);
-    } catch (err) {
-      next(err);
+app.put("/api/orders/:id/payment", requireAdmin, async (req, res, next) => {
+  try {
+    const parsed = updateOrderPaymentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: "Invalid payment update",
+        details: parsed.error.issues,
+      });
     }
-  },
-);
+
+    const updated = await updateOrderPayment(
+      req.params.id,
+      parsed.data.paymentStatus,
+      parsed.data.paymentReference,
+    );
+    if (!updated) return res.status(404).json({ error: "Not found" });
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.put("/api/orders/:id/status", requireAdmin, async (req, res, next) => {
   try {
@@ -1225,81 +1248,87 @@ app.put("/api/orders/:id/status", requireAdmin, async (req, res, next) => {
   }
 });
 
-app.get("/api/admin/client-access/users", requireAdmin, async (_req, res, next) => {
-  try {
-    const users = await ClientUser.find().sort({ createdAt: -1 });
+app.get(
+  "/api/admin/client-access/users",
+  requireAdmin,
+  async (_req, res, next) => {
+    try {
+      const users = await ClientUser.find().sort({ createdAt: -1 });
 
-    const paidOrders = await Order.find({
-      userId: { $exists: true, $ne: null },
-      status: { $in: ["processed", "shipped", "delivered"] },
-    });
+      const paidOrders = await Order.find({
+        userId: { $exists: true, $ne: null },
+        status: { $in: ["processed", "shipped", "delivered"] },
+      });
 
-    const purchasedByUser = new Map<string, Set<string>>();
-    for (const order of paidOrders) {
-      if (!order.userId) continue;
-      const set = purchasedByUser.get(order.userId) ?? new Set<string>();
-      for (const item of order.items) {
-        if (item.id) set.add(item.id);
+      const purchasedByUser = new Map<string, Set<string>>();
+      for (const order of paidOrders) {
+        if (!order.userId) continue;
+        const set = purchasedByUser.get(order.userId) ?? new Set<string>();
+        for (const item of order.items) {
+          if (item.id) set.add(item.id);
+        }
+        purchasedByUser.set(order.userId, set);
       }
-      purchasedByUser.set(order.userId, set);
+
+      const allPurchasedModelIds = Array.from(
+        new Set(
+          Array.from(purchasedByUser.values()).flatMap((set) =>
+            Array.from(set),
+          ),
+        ),
+      );
+
+      const products = allPurchasedModelIds.length
+        ? await Product.find({ _id: { $in: allPurchasedModelIds } })
+        : [];
+
+      const productMap = new Map(
+        products.map((p) => [
+          String(p._id),
+          {
+            id: String(p._id),
+            name: p.name,
+            formats: (p.modelFiles ?? []).map((file) => file.format),
+          },
+        ]),
+      );
+
+      const userIds = users.map((u) => String(u.id));
+      const grants = userIds.length
+        ? await ClientModelAccess.find({ userId: { $in: userIds } })
+        : [];
+
+      const grantedByUser = new Map<string, Set<string>>();
+      for (const grant of grants) {
+        const set = grantedByUser.get(grant.userId) ?? new Set<string>();
+        set.add(grant.productId);
+        grantedByUser.set(grant.userId, set);
+      }
+
+      const payload = users.map((user) => {
+        const uid = String(user.id);
+        const purchasedModelIds = Array.from(purchasedByUser.get(uid) ?? []);
+        const purchasedModels = purchasedModelIds
+          .map((id) => productMap.get(id))
+          .filter(
+            (p): p is { id: string; name: string; formats: string[] } => !!p,
+          );
+
+        return {
+          id: uid,
+          email: user.email,
+          createdAt: user.createdAt,
+          purchasedModels,
+          grantedModelIds: Array.from(grantedByUser.get(uid) ?? []),
+        };
+      });
+
+      res.json(payload);
+    } catch (err) {
+      next(err);
     }
-
-    const allPurchasedModelIds = Array.from(
-      new Set(
-        Array.from(purchasedByUser.values()).flatMap((set) => Array.from(set)),
-      ),
-    );
-
-    const products = allPurchasedModelIds.length
-      ? await Product.find({ _id: { $in: allPurchasedModelIds } })
-      : [];
-
-    const productMap = new Map(
-      products.map((p) => [
-        String(p._id),
-        {
-          id: String(p._id),
-          name: p.name,
-          formats: (p.modelFiles ?? []).map((file) => file.format),
-        },
-      ]),
-    );
-
-    const userIds = users.map((u) => String(u.id));
-    const grants = userIds.length
-      ? await ClientModelAccess.find({ userId: { $in: userIds } })
-      : [];
-
-    const grantedByUser = new Map<string, Set<string>>();
-    for (const grant of grants) {
-      const set = grantedByUser.get(grant.userId) ?? new Set<string>();
-      set.add(grant.productId);
-      grantedByUser.set(grant.userId, set);
-    }
-
-    const payload = users.map((user) => {
-      const uid = String(user.id);
-      const purchasedModelIds = Array.from(purchasedByUser.get(uid) ?? []);
-      const purchasedModels = purchasedModelIds
-        .map((id) => productMap.get(id))
-        .filter(
-          (p): p is { id: string; name: string; formats: string[] } => !!p,
-        );
-
-      return {
-        id: uid,
-        email: user.email,
-        createdAt: user.createdAt,
-        purchasedModels,
-        grantedModelIds: Array.from(grantedByUser.get(uid) ?? []),
-      };
-    });
-
-    res.json(payload);
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
 
 app.put(
   "/api/admin/client-access/users/:userId/models/:productId",
@@ -1603,15 +1632,19 @@ app.patch("/api/contact-messages/:id", requireAdmin, async (req, res, next) => {
   }
 });
 
-app.delete("/api/contact-messages/:id", requireAdmin, async (req, res, next) => {
-  try {
-    const ok = await deleteContactMessage(req.params.id);
-    if (!ok) return res.status(404).json({ error: "Not found" });
-    res.status(204).send();
-  } catch (err) {
-    next(err);
-  }
-});
+app.delete(
+  "/api/contact-messages/:id",
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      const ok = await deleteContactMessage(req.params.id);
+      if (!ok) return res.status(404).json({ error: "Not found" });
+      res.status(204).send();
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 // Dashboard stats (admin only)
 app.get("/api/dashboard-stats", requireAdmin, async (_req, res, next) => {
@@ -1672,19 +1705,23 @@ app.delete("/api/newsletter/:id", requireAdmin, async (req, res, next) => {
   }
 });
 
-app.post("/api/newsletter/bulk-delete", requireAdmin, async (req, res, next) => {
-  try {
-    const { ids } = req.body as { ids?: string[] };
-    if (!Array.isArray(ids) || ids.length === 0) {
-      return res.status(400).json({ error: "ids array is required" });
-    }
+app.post(
+  "/api/newsletter/bulk-delete",
+  requireAdmin,
+  async (req, res, next) => {
+    try {
+      const { ids } = req.body as { ids?: string[] };
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ error: "ids array is required" });
+      }
 
-    const deletedCount = await deleteNewsletterSubscribersByIds(ids);
-    res.json({ deletedCount });
-  } catch (err) {
-    next(err);
-  }
-});
+      const deletedCount = await deleteNewsletterSubscribersByIds(ids);
+      res.json({ deletedCount });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 // Studio models (public read; admin write)
 app.get("/api/studio-models", async (_req, res, next) => {
