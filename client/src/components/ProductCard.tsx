@@ -76,18 +76,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
            <div className="flex flex-wrap gap-2 justify-center p-2">
              <button 
                onClick={handleAddToCart}
-               className="bg-white text-black p-3 hover:bg-neutral-900 hover:text-white transition-colors"
+               className="bg-white text-foreground p-3 hover:bg-neutral-900 hover:text-white transition-colors"
                title="Add to Cart"
              >
                <Plus size={20} />
              </button>
-             <button className="bg-white text-black p-3 hover:bg-neutral-900 hover:text-white transition-colors" title="View Details">
+             <button className="bg-white text-foreground p-3 hover:bg-neutral-900 hover:text-white transition-colors" title="View Details">
                <Info size={20} />
              </button>
              {has3D && (
                <button 
                  onClick={handleGet3DModel}
-                 className="p-3 transition-colors flex items-center gap-1.5 bg-white text-black hover:bg-neutral-900 hover:text-white"
+                 className="p-3 transition-colors flex items-center gap-1.5 bg-white text-foreground hover:bg-neutral-900 hover:text-white"
                  title="Get 3D model"
                >
                  <Box size={20} />
@@ -109,13 +109,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
       <div className="flex lg:hidden gap-4 mb-3">
         <button
           onClick={handleAddToCart}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold uppercase tracking-wider active:scale-95 transition-all cursor-pointer rounded-4xl"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-primary hover:bg-primary-hover text-white text-[11px] font-semibold uppercase tracking-wider active:scale-95 transition-all cursor-pointer rounded-4xl"
         >
           <Plus size={13} />
           <span>Add</span>
         </button>
         <button
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-neutral-100 text-neutral-700 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-200 text-[11px] font-semibold uppercase tracking-wider active:scale-90 transition-all border border-neutral-200/60 cursor-pointer rounded-4xl"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-neutral-100 text-neutral-700 hover:bg-primary-soft hover:text-primary hover:border-primary-border text-[11px] font-semibold uppercase tracking-wider active:scale-90 transition-all border border-neutral-200/60 cursor-pointer rounded-4xl"
           title="View Details"
         >
           <Info size={13} />
@@ -124,7 +124,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
         {has3D && (
           <button
             onClick={handleGet3DModel}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider transition-all border  bg-neutral-100 text-neutral-700 border-neutral-200/60 hover:bg-amber-50 hover:text-amber-600 hover:border-amber-200 active:scale-95 cursor-pointer rounded-4xl"
+            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider transition-all border  bg-neutral-100 text-neutral-700 border-neutral-200/60 hover:bg-primary-soft hover:text-primary hover:border-primary-border active:scale-95 cursor-pointer rounded-4xl"
             title="Get 3D model"
           >
             <Box size={13} />
@@ -136,7 +136,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
       <div className="flex justify-between items-start">
         <div className="flex-1 mr-4">
           <h3 className="text-sm font-medium uppercase tracking-wider text-neutral-800 line-clamp-1">{product.name}</h3>
-          <p className="text-xs text-neutral-500 mt-1">{product.category}</p>
+          <p className="text-xs text-muted-foreground mt-1">{product.category}</p>
         </div>
         <span className="text-sm font-semibold whitespace-nowrap">Br {product.price.toLocaleString()}</span>
       </div>

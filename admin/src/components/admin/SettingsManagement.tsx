@@ -37,12 +37,12 @@ const SectionCard = ({
 }) => (
   <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
     <div className="px-6 py-5 border-b border-neutral-100 flex items-center gap-3">
-      <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center">
-        <Icon className="w-4.5 h-4.5 text-amber-600" />
+      <div className="w-9 h-9 rounded-xl bg-primary-soft flex items-center justify-center">
+        <Icon className="w-4.5 h-4.5 text-primary" />
       </div>
       <div>
         <h3 className="font-semibold text-sm">{title}</h3>
-        <p className="text-xs text-neutral-400">{description}</p>
+        <p className="text-xs text-muted-foreground">{description}</p>
       </div>
     </div>
     <div className="px-6 py-5">{children}</div>
@@ -52,11 +52,11 @@ const SectionCard = ({
 const StatusDot = ({ ok }: { ok: boolean }) => (
   <span className="flex items-center gap-2">
     {ok ? (
-      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+      <CheckCircle2 className="w-4 h-4 text-primary" />
     ) : (
-      <XCircle className="w-4 h-4 text-red-400" />
+      <XCircle className="w-4 h-4 text-primary" />
     )}
-    <span className={ok ? 'text-emerald-600 text-sm font-medium' : 'text-red-500 text-sm font-medium'}>
+    <span className={ok ? 'text-primary text-sm font-medium' : 'text-primary text-sm font-medium'}>
       {ok ? 'Active' : 'Not configured'}
     </span>
   </span>
@@ -177,11 +177,11 @@ export const SettingsManagement: React.FC = () => {
               placeholder="admin@example.com"
             />
           </div>
-          <Button type="submit" disabled={emailLoading || !email.trim()} className="bg-amber-500 hover:bg-amber-600 text-white">
+          <Button type="submit" disabled={emailLoading || !email.trim()} className="bg-primary hover:bg-primary-hover text-white">
             {emailLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             Update Email
           </Button>
-          <p className="text-xs text-neutral-400">You will be logged out after updating your email.</p>
+          <p className="text-xs text-muted-foreground">You will be logged out after updating your email.</p>
         </form>
       </SectionCard>
 
@@ -201,7 +201,7 @@ export const SettingsManagement: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCurrent((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-neutral-600"
               >
                 {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -220,7 +220,7 @@ export const SettingsManagement: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowNew((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-neutral-600"
               >
                 {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -236,32 +236,32 @@ export const SettingsManagement: React.FC = () => {
               placeholder="Re-enter new password"
             />
             {confirmPassword && newPassword !== confirmPassword && (
-              <p className="text-xs text-red-500">Passwords do not match</p>
+              <p className="text-xs text-primary">Passwords do not match</p>
             )}
           </div>
           <Button
             type="submit"
             disabled={passwordLoading || !currentPassword || !newPassword || !confirmPassword}
-            className="bg-amber-500 hover:bg-amber-600 text-white"
+            className="bg-primary hover:bg-primary-hover text-white"
           >
             {passwordLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             Change Password
           </Button>
-          <p className="text-xs text-neutral-400">You will be logged out after changing your password.</p>
+          <p className="text-xs text-muted-foreground">You will be logged out after changing your password.</p>
         </form>
       </SectionCard>
 
       {/* Service Status */}
       <SectionCard title="Connected Services" description="Status of external integrations" icon={Cloud}>
         {servicesLoading ? (
-          <div className="flex items-center gap-2 text-sm text-neutral-400">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" /> Checking services…
           </div>
         ) : services ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between py-2">
               <div className="flex items-center gap-3">
-                <Database className="w-4 h-4 text-neutral-500" />
+                <Database className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm font-medium">MongoDB</span>
               </div>
               <StatusDot ok={services.mongodb.connected} />
@@ -269,7 +269,7 @@ export const SettingsManagement: React.FC = () => {
             <div className="h-px bg-neutral-100" />
             <div className="flex items-center justify-between py-2">
               <div className="flex items-center gap-3">
-                <Cloud className="w-4 h-4 text-neutral-500" />
+                <Cloud className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm font-medium">Cloudinary</span>
               </div>
               <StatusDot ok={services.cloudinary.configured} />
@@ -277,14 +277,14 @@ export const SettingsManagement: React.FC = () => {
             <div className="h-px bg-neutral-100" />
             <div className="flex items-center justify-between py-2">
               <div className="flex items-center gap-3">
-                <MailCheck className="w-4 h-4 text-neutral-500" />
+                <MailCheck className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm font-medium">Email Verification (AbstractAPI)</span>
               </div>
               <StatusDot ok={services.emailVerification.configured} />
             </div>
           </div>
         ) : (
-          <p className="text-sm text-neutral-400">Could not load service status.</p>
+          <p className="text-sm text-muted-foreground">Could not load service status.</p>
         )}
       </SectionCard>
     </div>

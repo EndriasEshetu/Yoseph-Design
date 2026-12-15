@@ -39,7 +39,7 @@ export const CartDrawer = ({
                 <div className="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mb-4">
                   <ShoppingBag size={24} className="text-neutral-300" />
                 </div>
-                <p className="text-neutral-500 font-light">
+                <p className="text-muted-foreground font-light">
                   Your bag is currently empty.
                 </p>
                 <button
@@ -72,12 +72,12 @@ export const CartDrawer = ({
                           </h4>
                           <button
                             onClick={() => removeItem(item.id)}
-                            className="text-neutral-400 hover:text-black"
+                            className="text-muted-foreground hover:text-foreground"
                           >
                             <Trash2 size={14} />
                           </button>
                         </div>
-                        <p className="text-[10px] text-neutral-500 uppercase tracking-widest mt-1">
+                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">
                           {item.category}
                         </p>
                       </div>
@@ -118,7 +118,7 @@ export const CartDrawer = ({
           {items.length > 0 && (
             <div className="p-6 border-t bg-neutral-50">
               <div className="flex justify-between items-center mb-6">
-                <span className="text-xs font-bold uppercase tracking-widest text-neutral-500">
+                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Subtotal
                 </span>
                 <span className="text-xl font-light">
@@ -127,11 +127,11 @@ export const CartDrawer = ({
               </div>
               <button
                 onClick={onCheckout}
-                className="w-full bg-amber-500 text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-amber-600 transition-colors"
+                className="w-full bg-primary text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-primary-hover transition-colors"
               >
                 Proceed to Checkout
               </button>
-              <p className="text-[10px] text-center text-neutral-400 mt-4 uppercase tracking-widest">
+              <p className="text-[10px] text-center text-muted-foreground mt-4 uppercase tracking-widest">
                 Shipping and taxes calculated at checkout
               </p>
             </div>

@@ -138,7 +138,7 @@ export const ContactPage = () => {
     <div className="container mx-auto px-4 md:px-6 py-16 md:py-24">
       <div className="max-w-4xl mx-auto">
         <header className="text-center mb-14">
-          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-neutral-400 block mb-4">
+          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground block mb-4">
             Get in touch
           </span>
           <h1 className="text-3xl md:text-4xl font-light tracking-tight text-neutral-900">
@@ -160,7 +160,7 @@ export const ContactPage = () => {
               <input
                 required
                 type="text"
-                className="w-full border-b border-neutral-200 py-2 focus:border-amber-500 outline-none text-sm transition-colors"
+                className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm transition-colors"
                 placeholder="Your name"
                 value={formData.name}
                 onChange={(e) =>
@@ -177,8 +177,8 @@ export const ContactPage = () => {
                 type="email"
                 className={`w-full border-b py-2 outline-none text-sm transition-colors ${
                   emailError
-                    ? "border-red-400 focus:border-red-500"
-                    : "border-neutral-200 focus:border-amber-500"
+                    ? "border-primary focus:border-primary"
+                    : "border-neutral-200 focus:border-primary"
                 }`}
                 placeholder="Enter your email"
                 value={formData.email}
@@ -189,7 +189,7 @@ export const ContactPage = () => {
                 onBlur={(e) => validateEmailFormat(e.target.value)}
               />
               {emailError && (
-                <p className="flex items-center gap-1 text-xs text-red-500 mt-1">
+                <p className="flex items-center gap-1 text-xs text-primary mt-1">
                   <AlertCircle size={12} />
                   {emailError}
                 </p>
@@ -198,13 +198,13 @@ export const ContactPage = () => {
             <div className="space-y-1">
               <label className="text-[10px] uppercase font-bold text-neutral-600">
                 Phone{" "}
-                <span className="text-neutral-400 normal-case tracking-normal font-normal">
+                <span className="text-muted-foreground normal-case tracking-normal font-normal">
                   (optional)
                 </span>
               </label>
               <input
                 type="tel"
-                className="w-full border-b border-neutral-200 py-2 focus:border-amber-500 outline-none text-sm transition-colors"
+                className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm transition-colors"
                 placeholder="0900 000 000"
                 value={formData.phone}
                 pattern="^(09|07)\d{8}$"
@@ -225,7 +225,7 @@ export const ContactPage = () => {
                 <select
                   id="contact-category"
                   required
-                  className="w-full appearance-none border-b border-neutral-200 bg-transparent py-2 pr-8 text-sm text-neutral-900 outline-none transition-colors focus:border-amber-500"
+                  className="w-full appearance-none border-b border-neutral-200 bg-transparent py-2 pr-8 text-sm text-neutral-900 outline-none transition-colors focus:border-primary"
                   value={formData.category}
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value })
@@ -248,7 +248,7 @@ export const ContactPage = () => {
                 </select>
                 <ChevronDown
                   size={18}
-                  className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-neutral-400"
+                  className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-muted-foreground"
                   aria-hidden
                 />
               </div>
@@ -260,7 +260,7 @@ export const ContactPage = () => {
               <textarea
                 required
                 rows={5}
-                className="w-full border border-neutral-200 rounded-lg px-3 py-2 focus:border-amber-500 outline-none text-sm resize-y transition-colors"
+                className="w-full border border-neutral-200 rounded-lg px-3 py-2 focus:border-primary outline-none text-sm resize-y transition-colors"
                 placeholder="Tell us what's on your mind..."
                 value={formData.message}
                 onChange={(e) =>
@@ -271,7 +271,7 @@ export const ContactPage = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-amber-500 text-white px-8 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-amber-600 transition-colors rounded-lg disabled:opacity-60 disabled:pointer-events-none"
+              className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-primary text-white px-8 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-primary-hover transition-colors rounded-lg disabled:opacity-60 disabled:pointer-events-none"
             >
               {submitting ? (
                 <>
@@ -286,42 +286,42 @@ export const ContactPage = () => {
 
           {/* Contact info */}
           <div>
-            <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 mb-6">
+            <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-6">
               Other ways to reach us
             </h2>
             <ul className="space-y-6 text-neutral-700">
               <li className="flex items-start gap-4">
-                <MapPin size={20} className="shrink-0 text-amber-600 mt-0.5" />
+                <MapPin size={20} className="shrink-0 text-primary mt-0.5" />
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                     Address
                   </span>
                   <span>Addis Ababa, Ethiopia</span>
                 </div>
               </li>
               <li className="flex items-start gap-4">
-                <Phone size={20} className="shrink-0 text-amber-600" />
+                <Phone size={20} className="shrink-0 text-primary" />
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                     Phone
                   </span>
                   <a
                     href="tel:+251947263021"
-                    className="hover:text-amber-600 transition-colors"
+                    className="hover:text-primary transition-colors"
                   >
                     +251 947 263 021
                   </a>
                 </div>
               </li>
               <li className="flex items-start gap-4">
-                <Mail size={20} className="shrink-0 text-amber-600" />
+                <Mail size={20} className="shrink-0 text-primary" />
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">
                     Email
                   </span>
                   <a
                     href={SOCIAL_LINKS.email}
-                    className="hover:text-amber-600 transition-colors"
+                    className="hover:text-primary transition-colors"
                   >
                     {CONTACT_EMAIL}
                   </a>

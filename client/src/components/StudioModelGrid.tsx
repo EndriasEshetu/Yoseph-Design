@@ -43,7 +43,7 @@ export const StudioModelGrid = () => {
           ))}
         </div>
       ) : filteredModels.length === 0 ? (
-        <div className="text-center py-16 text-neutral-500">
+        <div className="text-center py-16 text-muted-foreground">
           <p className="text-lg">No work in this category yet.</p>
           <p className="text-sm mt-2">Check back soon or browse another category.</p>
         </div>

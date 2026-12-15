@@ -167,7 +167,7 @@ export const Product3DModal = ({
                           <h2 className="text-base sm:text-lg font-semibold tracking-tight">
                             3D Model Files
                           </h2>
-                          <p className="text-[10px] sm:text-xs text-neutral-400 mt-0.5">
+                          <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
                             {hasFiles
                               ? `${files.length} format${files.length > 1 ? "s" : ""} available`
                               : "No 3D files configured yet"}
@@ -181,17 +181,17 @@ export const Product3DModal = ({
                       <p className="text-xs sm:text-sm font-medium text-neutral-800 mb-0.5">
                         {product.name}
                       </p>
-                      <p className="text-[10px] sm:text-xs text-neutral-500 mb-3 sm:mb-4 md:mb-5">
+                      <p className="text-[10px] sm:text-xs text-muted-foreground mb-3 sm:mb-4 md:mb-5">
                         {product.category} &middot; Br{" "}
                         {safePrice.toLocaleString()}
                       </p>
 
                       {!isAuthenticated ? (
                         <div className="mb-3 sm:mb-4 md:mb-5 rounded-xl border border-neutral-200 bg-neutral-50 p-3 sm:p-4">
-                          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-neutral-500 mb-2">
+                          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground mb-2">
                             3D Client Access Required
                           </p>
-                          <p className="text-[10px] sm:text-xs text-neutral-500 mb-3">
+                          <p className="text-[10px] sm:text-xs text-muted-foreground mb-3">
                             Please use the dedicated 3D access page to login or
                             register. Website browsing remains public.
                           </p>
@@ -207,8 +207,8 @@ export const Product3DModal = ({
                         </div>
                       ) : hasFiles ? (
                         <>
-                          <div className="mb-2.5 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2">
-                            <p className="text-[10px] sm:text-xs text-emerald-700 truncate">
+                          <div className="mb-2.5 flex items-center justify-between gap-2 rounded-lg border border-primary-border bg-primary-soft px-2.5 py-2">
+                            <p className="text-[10px] sm:text-xs text-primary-hover truncate">
                               Signed in as {user?.email}
                             </p>
                             <button
@@ -217,13 +217,13 @@ export const Product3DModal = ({
                                 logout();
                                 window.location.href = "/3d-access";
                               }}
-                              className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-800 hover:text-emerald-900"
+                              className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-primary-hover hover:text-primary-hover"
                             >
                               <LogOut size={12} /> Sign out
                             </button>
                           </div>
 
-                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400 mb-3">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-3">
                             Select format
                           </p>
                           <div className="grid grid-cols-2 gap-1.5 sm:gap-2 mb-4 md:mb-6">
@@ -241,7 +241,7 @@ export const Product3DModal = ({
                                   }
                                   className={`relative flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-lg border text-left transition-all ${
                                     isSelected
-                                      ? "border-amber-400 bg-amber-50 ring-1 ring-amber-400"
+                                      ? "border-primary bg-primary-soft ring-1 ring-primary"
                                       : "border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50"
                                   }`}
                                 >
@@ -249,19 +249,19 @@ export const Product3DModal = ({
                                     <span className="text-[10px] sm:text-xs font-bold text-neutral-800 block">
                                       .{extension}
                                     </span>
-                                    <span className="text-[9px] sm:text-[10px] text-neutral-500 block mt-0.5 leading-tight">
+                                    <span className="text-[9px] sm:text-[10px] text-muted-foreground block mt-0.5 leading-tight">
                                       {desc}
                                     </span>
                                   </div>
                                   <Download
                                     size={12}
-                                    className={`shrink-0 mt-0.5 sm:w-3.5 sm:h-3.5 ${isSelected ? "text-amber-500" : "text-neutral-300"}`}
+                                    className={`shrink-0 mt-0.5 sm:w-3.5 sm:h-3.5 ${isSelected ? "text-primary" : "text-neutral-300"}`}
                                   />
                                   {isSelected && (
                                     <div className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5">
                                       <Check
                                         size={10}
-                                        className="sm:w-3 sm:h-3 text-amber-500"
+                                        className="sm:w-3 sm:h-3 text-primary"
                                       />
                                     </div>
                                   )}
@@ -273,10 +273,10 @@ export const Product3DModal = ({
                       ) : (
                         <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
                           <Box size={32} className="text-neutral-300 mb-3" />
-                          <p className="text-sm text-neutral-500">
+                          <p className="text-sm text-muted-foreground">
                             No 3D model files available for this product yet.
                           </p>
-                          <p className="text-xs text-neutral-400 mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             3D files can be added from the admin dashboard.
                           </p>
                         </div>
@@ -286,7 +286,7 @@ export const Product3DModal = ({
 
                       <button
                         onClick={handleAddToCart}
-                        className="w-full bg-amber-500 text-white py-2.5 sm:py-3 md:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-amber-600 transition-all flex items-center justify-center gap-2 rounded-lg shadow-lg hover:shadow-xl"
+                        className="w-full bg-primary text-white py-2.5 sm:py-3 md:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-primary-hover transition-all flex items-center justify-center gap-2 rounded-lg shadow-lg hover:shadow-xl"
                       >
                         <ShoppingBag size={16} className="sm:hidden" />
                         <ShoppingBag size={18} className="hidden sm:block" />

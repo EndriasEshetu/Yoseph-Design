@@ -39,8 +39,8 @@ import { format } from 'date-fns';
 
 const StatusBadge = ({ status }: { status: ContactMessageStatus }) => {
   const styles: Record<ContactMessageStatus, string> = {
-    new: 'bg-amber-100 text-amber-900',
-    read: 'bg-blue-100 text-blue-800',
+    new: 'bg-primary-soft text-primary-hover',
+    read: 'bg-primary-soft text-primary-hover',
     archived: 'bg-neutral-200 text-neutral-600',
   };
   return (
@@ -113,7 +113,7 @@ export const ContactManagement: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search name, email, category, message..."
             className="pl-10"
@@ -138,9 +138,9 @@ export const ContactManagement: React.FC = () => {
 
       <div className="bg-white rounded-2xl border border-neutral-100 overflow-hidden shadow-sm">
         {loading && contactMessages.length === 0 ? (
-          <p className="p-8 text-center text-neutral-500 text-sm">Loading…</p>
+          <p className="p-8 text-center text-muted-foreground text-sm">Loading…</p>
         ) : filtered.length === 0 ? (
-          <p className="p-8 text-center text-neutral-500 text-sm">
+          <p className="p-8 text-center text-muted-foreground text-sm">
             No messages match your filters.
           </p>
         ) : (
@@ -163,12 +163,12 @@ export const ContactManagement: React.FC = () => {
                   <TableCell>
                     <div className="flex flex-col">
                       <span className="font-medium">{m.name}</span>
-                      <span className="text-xs text-neutral-400">{m.email}</span>
-                      {m.phone && <span className="text-xs text-neutral-400">{m.phone}</span>}
+                      <span className="text-xs text-muted-foreground">{m.email}</span>
+                      {m.phone && <span className="text-xs text-muted-foreground">{m.phone}</span>}
                     </div>
                   </TableCell>
                   <TableCell className="text-neutral-700">{m.category}</TableCell>
-                  <TableCell className="text-neutral-500 text-sm">
+                  <TableCell className="text-muted-foreground text-sm">
                     {format(new Date(m.createdAt), 'MMM dd, yyyy · p')}
                   </TableCell>
                   <TableCell>
@@ -211,7 +211,7 @@ export const ContactManagement: React.FC = () => {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => remove(m.id)}
-                            className="gap-2 text-red-600 focus:text-red-600"
+                            className="gap-2 text-primary focus:text-primary"
                           >
                             <Trash2 className="w-4 h-4" /> Delete
                           </DropdownMenuItem>
@@ -238,16 +238,16 @@ export const ContactManagement: React.FC = () => {
                 <>
                   <a
                     href={`mailto:${selected.email}`}
-                    className="text-amber-600 hover:underline"
+                    className="text-primary hover:underline"
                   >
                     {selected.email}
                   </a>
                   {selected.phone && (
                     <span className="ml-2">
-                      · <a href={`tel:${selected.phone}`} className="text-amber-600 hover:underline">{selected.phone}</a>
+                      · <a href={`tel:${selected.phone}`} className="text-primary hover:underline">{selected.phone}</a>
                     </span>
                   )}
-                  <span className="block mt-1 text-neutral-500">
+                  <span className="block mt-1 text-muted-foreground">
                     {format(new Date(selected.createdAt), 'PPP p')} ·{' '}
                     {selected.category}
                   </span>

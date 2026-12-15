@@ -42,11 +42,11 @@ import { format } from "date-fns";
 
 const StatusBadge = ({ status }: { status: OrderStatus }) => {
   const styles = {
-    pending: "bg-yellow-100 text-yellow-800",
-    processed: "bg-blue-100 text-blue-800",
-    shipped: "bg-purple-100 text-purple-800",
-    delivered: "bg-green-100 text-green-800",
-    cancelled: "bg-red-100 text-red-800",
+    pending: "bg-primary-soft text-primary-hover",
+    processed: "bg-primary-soft text-primary-hover",
+    shipped: "bg-primary-soft text-primary-hover",
+    delivered: "bg-primary-soft text-primary-hover",
+    cancelled: "bg-primary-soft text-primary-hover",
   };
 
   return (
@@ -124,7 +124,7 @@ export const OrderManagement: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search order ID or customer email..."
             className="pl-10"
@@ -173,12 +173,12 @@ export const OrderManagement: React.FC = () => {
                     <span className="font-medium">
                       {order.customer.firstName} {order.customer.lastName}
                     </span>
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-muted-foreground">
                       {order.customer.email}
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className="text-neutral-500">
+                <TableCell className="text-muted-foreground">
                   {format(new Date(order.date), "MMM dd, yyyy")}
                 </TableCell>
                 <TableCell className="font-semibold">
@@ -210,7 +210,7 @@ export const OrderManagement: React.FC = () => {
                           }
                           className="gap-2"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-blue-500" />{" "}
+                          <CheckCircle2 className="w-4 h-4 text-primary" />{" "}
                           Mark as Processed
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -219,7 +219,7 @@ export const OrderManagement: React.FC = () => {
                           }
                           className="gap-2"
                         >
-                          <Truck className="w-4 h-4 text-purple-500" /> Mark as
+                          <Truck className="w-4 h-4 text-primary" /> Mark as
                           Shipped
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -228,7 +228,7 @@ export const OrderManagement: React.FC = () => {
                           }
                           className="gap-2"
                         >
-                          <Package className="w-4 h-4 text-green-500" /> Mark as
+                          <Package className="w-4 h-4 text-primary" /> Mark as
                           Delivered
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -261,7 +261,7 @@ export const OrderManagement: React.FC = () => {
           {selectedOrder && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4">
               <div className="space-y-4">
-                <h4 className="text-sm font-bold uppercase tracking-widest text-neutral-400">
+                <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                   Customer Info
                 </h4>
                 <div className="space-y-2">
@@ -279,7 +279,7 @@ export const OrderManagement: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                <h4 className="text-sm font-bold uppercase tracking-widest text-neutral-400">
+                <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                   Order Summary
                 </h4>
                 <div className="space-y-3">
@@ -310,7 +310,7 @@ export const OrderManagement: React.FC = () => {
 
               <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-neutral-100 pt-6">
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold uppercase tracking-widest text-neutral-400">
+                  <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                     Delivery Information
                   </h4>
                   <div className="space-y-2 text-sm text-neutral-600">
@@ -333,7 +333,7 @@ export const OrderManagement: React.FC = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold uppercase tracking-widest text-neutral-400">
+                  <h4 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
                     Payment Information
                   </h4>
                   <p className="text-sm text-neutral-600 capitalize">

@@ -20,7 +20,7 @@ export const Sidebar = () => {
   return (
     <aside className="hidden lg:flex flex-col w-56 min-h-screen bg-neutral-50 border-r border-neutral-100 pt-4 pb-12 sticky top-[104px] h-[calc(100vh-104px)]">
       <div className="px-6 mb-8">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-400 mb-4">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground mb-4">
           Categories
         </h2>
         <nav className="space-y-1">
@@ -31,7 +31,7 @@ export const Sidebar = () => {
           >
             <motion.span
               className={`group flex items-center justify-between py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
-                !activeCategory ? 'bg-amber-500 text-white' : 'text-neutral-600 hover:bg-amber-50 hover:text-amber-600'
+                !activeCategory ? 'bg-primary text-white' : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
               }`}
               whileHover={{ x: !activeCategory ? 0 : 4 }}
               whileTap={{ scale: 0.98 }}
@@ -50,8 +50,8 @@ export const Sidebar = () => {
               <motion.span
                 className={`group flex items-center justify-between py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                   activeCategory === category.name
-                    ? 'bg-amber-500 text-white'
-                    : 'text-neutral-600 hover:bg-amber-50 hover:text-amber-600'
+                    ? 'bg-primary text-white'
+                    : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                 }`}
                 whileHover={{ x: activeCategory === category.name ? 0 : 4 }}
                 whileTap={{ scale: 0.98 }}
@@ -79,8 +79,8 @@ export const Sidebar = () => {
             <motion.span
               className={`group flex items-center justify-between py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                 activeCategory === THREED_CATEGORY
-                  ? 'bg-amber-500 text-white'
-                  : 'text-neutral-600 hover:bg-amber-50 hover:text-amber-600'
+                  ? 'bg-primary text-white'
+                  : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
               }`}
               whileHover={{ x: activeCategory === THREED_CATEGORY ? 0 : 4 }}
               whileTap={{ scale: 0.98 }}

@@ -16,7 +16,7 @@ export const StudioPage = () => {
       {/* Philosophy Section - Studio */}
       <section className="py-24 bg-neutral-50 relative overflow-hidden">
         <div className="container mx-auto px-4 text-center max-w-3xl">
-          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-neutral-400 block mb-8">
+          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground block mb-8">
             Studio
           </span>
           <blockquote

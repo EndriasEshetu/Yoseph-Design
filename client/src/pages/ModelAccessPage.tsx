@@ -138,13 +138,13 @@ export const ModelAccessPage = () => {
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-900">
             {mode === "register" ? "Create 3D Client Account" : "Client Login"}
           </h2>
-          <p className="mt-2 text-sm text-neutral-500">
+          <p className="mt-2 text-sm text-muted-foreground">
             Access is only required when you click the 3D model flow.
           </p>
 
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">
+              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                 Email
               </label>
               <input
@@ -153,12 +153,12 @@ export const ModelAccessPage = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm outline-none transition-colors focus:border-amber-500"
+                className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">
+              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                 Password
               </label>
               <input
@@ -168,14 +168,14 @@ export const ModelAccessPage = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm outline-none transition-colors focus:border-amber-500"
+                className="w-full rounded-lg border border-neutral-200 px-3 py-2.5 text-sm outline-none transition-colors focus:border-primary"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-amber-500 px-4 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-amber-600 disabled:opacity-60"
+              className="w-full rounded-lg bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
             >
               {loading
                 ? mode === "register"

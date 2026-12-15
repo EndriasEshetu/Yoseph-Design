@@ -196,7 +196,7 @@ export const SubscribersManagement = () => {
           <h2 className="text-xl font-bold tracking-tight">
             Newsletter Subscribers
           </h2>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-muted-foreground">
             View and manage users subscribed from the website footer.
           </p>
         </div>
@@ -234,7 +234,7 @@ export const SubscribersManagement = () => {
       </div>
 
       <div className="relative w-full md:w-96">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -266,7 +266,7 @@ export const SubscribersManagement = () => {
               <TableRow>
                 <TableCell
                   colSpan={4}
-                  className="py-8 text-center text-neutral-500"
+                  className="py-8 text-center text-muted-foreground"
                 >
                   Loading subscribers...
                 </TableCell>
@@ -275,7 +275,7 @@ export const SubscribersManagement = () => {
               <TableRow>
                 <TableCell
                   colSpan={4}
-                  className="py-8 text-center text-neutral-500"
+                  className="py-8 text-center text-muted-foreground"
                 >
                   No subscribers found.
                 </TableCell>
@@ -297,11 +297,11 @@ export const SubscribersManagement = () => {
                   </TableCell>
                   <TableCell>
                     <div className="inline-flex items-center gap-2">
-                      <Mail className="h-4 w-4 text-neutral-400" />
+                      <Mail className="h-4 w-4 text-muted-foreground" />
                       <span className="font-medium text-sm">{sub.email}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm text-neutral-500">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(sub.createdAt).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right">
@@ -328,7 +328,7 @@ export const SubscribersManagement = () => {
         </Table>
       </div>
 
-      <p className="text-xs text-neutral-400">
+      <p className="text-xs text-muted-foreground">
         Total subscribers: {subscribers.length}
       </p>
     </div>

@@ -85,7 +85,7 @@ export const StudioManagement: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search by name, category..."
             className="pl-10"
@@ -115,7 +115,7 @@ export const StudioManagement: React.FC = () => {
               }`}
             >
               {cat}
-              <span className={`ml-2 text-xs ${isActive ? 'text-neutral-400' : 'text-neutral-400'}`}>
+              <span className={`ml-2 text-xs ${isActive ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
                 {count}
               </span>
             </button>
@@ -127,7 +127,7 @@ export const StudioManagement: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-100 overflow-hidden shadow-sm">
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-neutral-400" />
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
           <Table>
@@ -143,7 +143,7 @@ export const StudioManagement: React.FC = () => {
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-neutral-500">
+                  <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                     {activeCategory !== 'All'
                       ? `No posts in "${activeCategory}" yet. Click "Add Studio Post" to create one.`
                       : 'No studio posts. Click "Add Studio Post" to create one.'}
@@ -157,7 +157,7 @@ export const StudioManagement: React.FC = () => {
                         {model.image ? (
                           <img src={model.image} alt={model.name} className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-neutral-400">
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                             <ImageIcon className="w-4 h-4" />
                           </div>
                         )}
@@ -166,7 +166,7 @@ export const StudioManagement: React.FC = () => {
                     <TableCell className="font-medium">
                       {model.name}
                       {model.featured && (
-                        <Badge className="ml-2 bg-amber-100 text-amber-800 border-0 text-[10px]">Featured</Badge>
+                        <Badge className="ml-2 bg-primary-soft text-primary-hover border-0 text-[10px]">Featured</Badge>
                       )}
                     </TableCell>
                     <TableCell>
@@ -174,12 +174,12 @@ export const StudioManagement: React.FC = () => {
                     </TableCell>
                     <TableCell>
                       {model.pdfUrl ? (
-                        <a href={model.pdfUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-amber-600 hover:text-amber-700">
+                        <a href={model.pdfUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:text-primary-hover">
                           <FileText className="w-4 h-4" />
                           <span className="text-xs">View</span>
                         </a>
                       ) : (
-                        <span className="text-xs text-neutral-400">None</span>
+                        <span className="text-xs text-muted-foreground">None</span>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
@@ -193,7 +193,7 @@ export const StudioManagement: React.FC = () => {
                           <DropdownMenuItem onClick={() => handleEdit(model)} className="gap-2">
                             <Edit3 className="w-4 h-4" /> Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleDelete(model.id)} className="gap-2 text-red-600">
+                          <DropdownMenuItem onClick={() => handleDelete(model.id)} className="gap-2 text-primary">
                             <Trash2 className="w-4 h-4" /> Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>

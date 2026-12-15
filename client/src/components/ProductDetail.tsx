@@ -279,7 +279,7 @@ export const ProductDetail = ({
                       {/* Header */}
                       <div className="flex justify-between items-start mb-3 sm:mb-4 md:mb-6">
                         <div>
-                          <span className="hidden md:block text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-400 mb-1">
+                          <span className="hidden md:block text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground mb-1">
                             {product.category}
                           </span>
                           <h2 className="text-lg sm:text-xl md:text-2xl font-semibold tracking-tight">
@@ -313,7 +313,7 @@ export const ProductDetail = ({
                               onClick={() => setSelectedImageIndex(index)}
                               className={`w-11 h-11 sm:w-14 sm:h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
                                 selectedImageIndex === index
-                                  ? "border-amber-500 ring-2 ring-amber-200"
+                                  ? "border-primary ring-2 ring-primary-border"
                                   : "border-neutral-200 hover:border-neutral-300"
                               }`}
                             >
@@ -367,7 +367,7 @@ export const ProductDetail = ({
                       {/* Add to Cart Button */}
                       <button
                         onClick={handleAddToCart}
-                        className="w-full bg-amber-500 text-white py-3 md:py-4 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-amber-600 transition-all flex items-center justify-center gap-2 sm:gap-3 rounded-lg shadow-lg hover:shadow-xl"
+                        className="w-full bg-primary text-white py-3 md:py-4 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-primary-hover transition-all flex items-center justify-center gap-2 sm:gap-3 rounded-lg shadow-lg hover:shadow-xl"
                       >
                         <ShoppingBag size={16} className="sm:hidden" />
                         <ShoppingBag size={18} className="hidden sm:block" />
@@ -377,7 +377,7 @@ export const ProductDetail = ({
 
                       {/* Share with friends */}
                       <div className="my-4 pt-4 md:mt-6 md:pt-6 border-t border-neutral-100">
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2 sm:mb-3">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2 sm:mb-3">
                           Share with friends
                         </p>
                         <button
@@ -385,7 +385,7 @@ export const ProductDetail = ({
                           onClick={handleNativeImageShare}
                           disabled={isSharing}
                           aria-label={`Share ${product.name} image and link`}
-                          className="w-full mb-3 px-4 py-2.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-amber-500 hover:border-amber-500 hover:text-white text-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                          className="w-full mb-3 px-4 py-2.5 rounded-lg border border-neutral-200 bg-neutral-50 hover:bg-primary hover:border-primary hover:text-white text-neutral-800 text-xs font-semibold uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                         >
                           {isSharing ? (
                             <Loader2 size={15} className="animate-spin" />
@@ -407,7 +407,7 @@ export const ProductDetail = ({
                               onClick={() => handleShare(social.type)}
                               aria-label={social.actionLabel}
                               title={social.actionLabel}
-                              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center hover:bg-amber-500 hover:text-white transition-colors disabled:opacity-60 cursor-pointer"
+                              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-100 text-neutral-600 flex items-center justify-center hover:bg-primary hover:text-white transition-colors disabled:opacity-60 cursor-pointer"
                             >
                               <social.icon size={14} className="sm:hidden" />
                               <social.icon

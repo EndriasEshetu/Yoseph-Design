@@ -144,7 +144,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                 key={social.name}
                 href={social.href}
                 aria-label={social.name}
-                className="text-white/70 hover:text-amber-400 transition-colors"
+                className="text-white/70 hover:text-primary transition-colors"
               >
                 <social.icon size={14} />
               </a>
@@ -176,7 +176,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
           {/* Search Bar - Desktop */}
           <div ref={searchRef} className="hidden sm:block flex-1 max-w-md relative">
             <div className="relative">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 ref={inputRef}
                 type="text"
@@ -184,12 +184,12 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setIsSearchOpen(true)}
-                className="w-full pl-10 pr-4 py-2 bg-neutral-100 border border-transparent rounded-full text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 focus:bg-white transition-all"
+                className="w-full pl-10 pr-4 py-2 bg-neutral-100 border border-transparent rounded-full text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-border focus:bg-white transition-all"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-neutral-600"
                 >
                   <X size={16} />
                 </button>
@@ -207,7 +207,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                 >
                   {activeResults.length > 0 ? (
                     <div className="max-h-96 overflow-y-auto">
-                      <p className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-neutral-400 bg-neutral-50">
+                      <p className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground bg-neutral-50">
                         {activeResults.length} Result{activeResults.length !== 1 ? 's' : ''}
                       </p>
                       {isStudioPage
@@ -222,7 +222,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium truncate">{model.name}</p>
-                                <p className="text-xs text-neutral-500">{model.category}</p>
+                                <p className="text-xs text-muted-foreground">{model.category}</p>
                               </div>
                             </button>
                           ))
@@ -238,9 +238,9 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium truncate">{product.name}</p>
                                 <div className="flex items-center gap-2">
-                                  <p className="text-xs text-neutral-500">{product.category}</p>
+                                  <p className="text-xs text-muted-foreground">{product.category}</p>
                                   {(product.has3D ?? Boolean(product.modelFiles?.length)) && (
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
+                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded">
                                       <Box size={10} /> 3D
                                     </span>
                                   )}
@@ -253,10 +253,10 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                     </div>
                   ) : (
                     <div className="p-8 text-center">
-                      <p className="text-neutral-500 text-sm">
+                      <p className="text-muted-foreground text-sm">
                         No {isStudioPage ? 'studio posts' : 'products'} found for "{searchQuery}"
                       </p>
-                      <p className="text-neutral-400 text-xs mt-1">
+                      <p className="text-muted-foreground text-xs mt-1">
                         {isStudioPage
                           ? 'Try searching by name or category'
                           : 'Try searching by name, category, price (e.g., "under 1000"), or "3D"'}
@@ -272,7 +272,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
           <div className="flex items-center gap-2">
             {/* Mobile Search Toggle - home: search; studio: same navbar, search still available */}
             <button 
-              className="sm:hidden p-2 text-neutral-600 hover:text-black transition-colors"
+              className="sm:hidden p-2 text-neutral-600 hover:text-foreground transition-colors"
               onClick={() => setIsSearchOpen(!isSearchOpen)}
             >
               <Search size={20} />
@@ -281,7 +281,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
             {isStudioPage ? (
               <Link
                 to="/"
-                className="p-2 text-neutral-600 hover:text-amber-500 transition-colors inline-flex items-center gap-1.5 text-sm font-medium"
+                className="p-2 text-neutral-600 hover:text-primary transition-colors inline-flex items-center gap-1.5 text-sm font-medium"
               >
                 <ArrowLeft size={18} />
                 <span className="hidden sm:inline">Back to Home</span>
@@ -289,7 +289,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
             ) : (
               <Link
                 to="/studio"
-                className="p-2 text-neutral-600 hover:text-amber-500 transition-colors"
+                className="p-2 text-neutral-600 hover:text-primary transition-colors"
               >
                 Studio
               </Link>
@@ -297,17 +297,17 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
             {/* About Us */}
             <Link
               to="/about"
-              className="p-2 text-neutral-600 hover:text-amber-500 transition-colors"
+              className="p-2 text-neutral-600 hover:text-primary transition-colors"
             >
               About
             </Link>
             <button 
               onClick={onOpenCart}
-              className="p-2 text-neutral-600 hover:text-black relative"
+              className="p-2 text-neutral-600 hover:text-foreground relative"
             >
               <ShoppingBag size={20} />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold font-mono">
+                <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold font-mono">
                   {itemCount}
                 </span>
               )}
@@ -325,19 +325,19 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
               className="sm:hidden pb-4 overflow-hidden"
             >
               <div className="relative">
-                <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="text"
                   placeholder={isStudioPage ? 'Search studio...' : 'Search products...'}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   autoFocus
-                  className="w-full pl-10 pr-10 py-3 bg-neutral-100 border border-transparent rounded-lg text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 focus:bg-white transition-all"
+                  className="w-full pl-10 pr-10 py-3 bg-neutral-100 border border-transparent rounded-lg text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary-border focus:bg-white transition-all"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-neutral-600"
                   >
                     <X size={16} />
                   </button>
@@ -361,7 +361,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium truncate">{model.name}</p>
-                                <p className="text-xs text-neutral-500">{model.category}</p>
+                                <p className="text-xs text-muted-foreground">{model.category}</p>
                               </div>
                             </button>
                           ))
@@ -377,9 +377,9 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium truncate">{product.name}</p>
                                 <div className="flex items-center gap-2">
-                                  <p className="text-xs text-neutral-500">Br {product.price.toLocaleString()} · {product.category}</p>
+                                  <p className="text-xs text-muted-foreground">Br {product.price.toLocaleString()} · {product.category}</p>
                                   {(product.has3D ?? Boolean(product.modelFiles?.length)) && (
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
+                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary bg-primary-soft px-1.5 py-0.5 rounded">
                                       <Box size={10} /> 3D
                                     </span>
                                   )}
@@ -390,7 +390,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
                       }
                     </div>
                   ) : (
-                    <div className="p-4 text-center text-neutral-500 text-sm">
+                    <div className="p-4 text-center text-muted-foreground text-sm">
                       No {isStudioPage ? 'studio posts' : 'products'} found
                     </div>
                   )}
@@ -450,13 +450,13 @@ const MobileSidebar = ({
           >
             <div className="flex items-center justify-between px-6 h-16 border-b border-neutral-100 shrink-0">
               <span className="text-sm font-bold uppercase tracking-widest">Menu</span>
-              <button onClick={onClose} className="p-2 -mr-2 text-neutral-500 hover:text-black transition-colors">
+              <button onClick={onClose} className="p-2 -mr-2 text-muted-foreground hover:text-foreground transition-colors">
                 <X size={20} />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 pt-6 pb-12">
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-400 mb-4">
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground mb-4">
                 Categories
               </h3>
               <nav className="space-y-1">
@@ -469,7 +469,7 @@ const MobileSidebar = ({
                         setSelectedCategory(category.id);
                         onClose();
                       }}
-                      className="group flex items-center justify-between w-full py-3 px-4 -mx-0 text-sm uppercase tracking-widest transition-all duration-200 rounded text-neutral-600 hover:bg-amber-50 hover:text-amber-600 text-left"
+                      className="group flex items-center justify-between w-full py-3 px-4 -mx-0 text-sm uppercase tracking-widest transition-all duration-200 rounded text-neutral-600 hover:bg-primary-soft hover:text-primary text-left"
                     >
                       <span className="font-medium">{category.name}</span>
                       <ChevronRight size={14} className="opacity-0 group-hover:opacity-50 transition-opacity" />
@@ -487,7 +487,7 @@ const MobileSidebar = ({
                     >
                       <span
                         className={`group flex items-center justify-between py-3 px-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
-                          !activeCategory ? 'bg-amber-500 text-white' : 'text-neutral-600 hover:bg-amber-50 hover:text-amber-600'
+                          !activeCategory ? 'bg-primary text-white' : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                         }`}
                       >
                         <span className="font-medium">All</span>
@@ -507,8 +507,8 @@ const MobileSidebar = ({
                         <span
                           className={`group flex items-center justify-between py-3 px-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                             activeCategory === cat
-                              ? 'bg-amber-500 text-white'
-                              : 'text-neutral-600 hover:bg-amber-50 hover:text-amber-600'
+                              ? 'bg-primary text-white'
+                              : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                           }`}
                         >
                           <span className="font-medium">{cat}</span>
@@ -533,8 +533,8 @@ const MobileSidebar = ({
                       <span
                         className={`group flex items-center justify-between py-3 px-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                           activeCategory === THREED_CATEGORY
-                            ? 'bg-amber-500 text-white'
-                            : 'text-neutral-600 hover:bg-amber-50 hover:text-amber-600'
+                            ? 'bg-primary text-white'
+                            : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                         }`}
                       >
                         <span className="font-medium flex items-center gap-2">

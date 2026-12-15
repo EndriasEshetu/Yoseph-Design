@@ -61,12 +61,12 @@ export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailP
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-100 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
-                    <FileText size={20} className="text-amber-500 shrink-0" />
+                    <FileText size={20} className="text-primary shrink-0" />
                     <div className="min-w-0">
                       <h2 className="text-base sm:text-lg font-semibold tracking-tight truncate">
                         {model.name}
                       </h2>
-                      <p className="text-xs text-neutral-400 uppercase tracking-wider">
+                      <p className="text-xs text-muted-foreground uppercase tracking-wider">
                         {model.category}
                       </p>
                     </div>
@@ -124,7 +124,7 @@ export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailP
                       <p className="text-sm text-neutral-600 leading-relaxed max-w-lg mb-4">
                         {model.description}
                       </p>
-                      <span className="inline-block px-4 py-2 bg-neutral-100 text-neutral-500 text-xs font-medium rounded-lg">
+                      <span className="inline-block px-4 py-2 bg-neutral-100 text-muted-foreground text-xs font-medium rounded-lg">
                         PDF not available yet
                       </span>
                     </div>
@@ -146,7 +146,7 @@ export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailP
                       href={inlineUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-medium bg-amber-500 text-white rounded-lg"
+                      className="flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-medium bg-primary text-white rounded-lg"
                     >
                       <ExternalLink size={14} />
                       Open in Tab

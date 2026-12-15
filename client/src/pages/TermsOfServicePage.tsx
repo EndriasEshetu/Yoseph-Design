@@ -57,7 +57,7 @@ export const TermsOfServicePage = () => {
   return (
     <main className="bg-white">
       <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(17,24,39,0.05),transparent_28%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,color-mix(in_srgb,var(--primary)_14%,transparent),transparent_32%),radial-gradient(circle_at_top_right,rgba(17,24,39,0.05),transparent_28%)]" />
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -65,7 +65,7 @@ export const TermsOfServicePage = () => {
             transition={{ duration: 0.55 }}
             className="max-w-3xl"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-700 mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary-border bg-primary-soft px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-primary-hover mb-6">
               <ScrollText size={14} />
               Terms of Service
             </div>
@@ -77,7 +77,7 @@ export const TermsOfServicePage = () => {
               the expectations that apply when accessing our content or
               contacting us through the site.
             </p>
-            <p className="mt-3 text-sm text-neutral-500">
+            <p className="mt-3 text-sm text-muted-foreground">
               Last updated: April 15, 2026
             </p>
           </motion.div>
@@ -93,7 +93,7 @@ export const TermsOfServicePage = () => {
                 className="rounded-2xl border border-neutral-200 bg-white/90 p-6 md:p-7 shadow-[0_10px_30px_rgba(15,23,42,0.04)]"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary ring-1 ring-primary-border">
                     <section.icon size={20} />
                   </div>
                   <div>
@@ -120,7 +120,7 @@ export const TermsOfServicePage = () => {
             <p className="mt-3 text-sm md:text-[15px] leading-7 text-neutral-300 max-w-3xl">
               For questions about these terms, reach out at{" "}
               <a
-                className="text-amber-400 hover:text-amber-300 transition-colors"
+                className="text-primary hover:text-primary transition-colors"
                 href="https://mail.google.com/mail/?view=cm&to=yosephdesign@gmail.com"
               >
                 yosephdesign@gmail.com

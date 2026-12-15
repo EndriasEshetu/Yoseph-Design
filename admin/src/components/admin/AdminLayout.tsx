@@ -40,14 +40,14 @@ const SidebarLink = ({
     className={cn(
       "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
       isActive
-        ? "bg-amber-500 text-white shadow-lg"
-        : "text-neutral-500 hover:bg-amber-50 hover:text-amber-600",
+        ? "bg-primary text-white shadow-lg"
+        : "text-muted-foreground hover:bg-primary-soft hover:text-primary",
     )}
   >
     <Icon
       className={cn(
         "w-5 h-5",
-        isActive ? "text-white" : "text-neutral-400 group-hover:text-amber-600",
+        isActive ? "text-white" : "text-muted-foreground group-hover:text-primary",
       )}
     />
     <span className="font-medium">{label}</span>
@@ -96,12 +96,12 @@ export const AdminLayout: React.FC = () => {
   const sidebarContent = (onLinkClick?: () => void) => (
     <div className="flex flex-col h-full">
       <div className="p-6 md:p-8 flex items-center gap-3">
-        <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
+        <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
           <LayoutDashboard className="w-6 h-6 text-white" />
         </div>
         <div>
           <h2 className="font-bold text-lg tracking-tight">Yoza Admin</h2>
-          <p className="text-[10px] text-amber-500 font-bold uppercase tracking-widest">
+          <p className="text-[10px] text-primary font-bold uppercase tracking-widest">
             Control Panel
           </p>
         </div>
@@ -131,14 +131,14 @@ export const AdminLayout: React.FC = () => {
           </div>
           <div className="flex-1 overflow-hidden">
             <p className="text-sm font-semibold truncate">{user?.email}</p>
-            <p className="text-[10px] text-neutral-400 uppercase tracking-tighter">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-tighter">
               Administrator
             </p>
           </div>
         </div>
         <Button
           variant="ghost"
-          className="w-full justify-start text-red-500 hover:text-red-600 hover:bg-red-50 gap-3"
+          className="w-full justify-start text-primary hover:text-primary hover:bg-primary-soft gap-3"
           onClick={handleLogout}
         >
           <LogOut className="w-5 h-5" />
@@ -181,7 +181,7 @@ export const AdminLayout: React.FC = () => {
               <div className="flex items-center justify-end px-4 pt-4 shrink-0 md:hidden">
                 <button
                   onClick={() => setIsMobileSidebarOpen(false)}
-                  className="p-2 text-neutral-500 hover:text-black transition-colors"
+                  className="p-2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <X size={20} />
                 </button>
@@ -210,7 +210,7 @@ export const AdminLayout: React.FC = () => {
               href={STORE_URL}
               target="_blank"
               rel="noreferrer"
-              className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-neutral-400 hover:text-amber-500 transition-colors"
+              className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
             >
               View Website
             </a>

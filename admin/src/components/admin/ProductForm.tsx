@@ -430,8 +430,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                           relative border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-all
                           ${
                             isDragging
-                              ? "border-amber-500 bg-amber-50"
-                              : "border-neutral-300 hover:border-amber-400 hover:bg-neutral-50"
+                              ? "border-primary bg-primary-soft"
+                              : "border-neutral-300 hover:border-primary hover:bg-neutral-50"
                           }
                           ${isUploading ? "pointer-events-none opacity-60" : ""}
                         `}
@@ -446,21 +446,21 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
                         {isUploading ? (
                           <div className="flex flex-col items-center gap-2">
-                            <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
+                            <Loader2 className="w-8 h-8 text-primary animate-spin" />
                             <p className="text-sm text-neutral-600">
                               Uploading...
                             </p>
                           </div>
                         ) : (
                           <div className="flex flex-col items-center gap-2">
-                            <Upload className="w-8 h-8 text-neutral-400" />
+                            <Upload className="w-8 h-8 text-muted-foreground" />
                             <p className="text-sm text-neutral-600">
-                              <span className="font-medium text-amber-600">
+                              <span className="font-medium text-primary">
                                 Click to upload
                               </span>{" "}
                               or drag and drop
                             </p>
-                            <p className="text-xs text-neutral-400">
+                            <p className="text-xs text-muted-foreground">
                               PNG, JPG, WEBP up to 10MB
                             </p>
                           </div>
@@ -499,7 +499,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
                   {!previewUrl && !isUploading && (
                     <div className="mt-3 aspect-video w-full rounded-lg bg-neutral-100 flex items-center justify-center">
-                      <div className="text-center text-neutral-400">
+                      <div className="text-center text-muted-foreground">
                         <ImageIcon className="w-8 h-8 mx-auto mb-2" />
                         <p className="text-xs">No image selected</p>
                       </div>
@@ -533,7 +533,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     <button
                       type="button"
                       onClick={() => removeAdditionalImage(index)}
-                      className="absolute -top-1 -right-1 p-1 bg-red-500 hover:bg-red-600 text-white rounded-full shadow"
+                      className="absolute -top-1 -right-1 p-1 bg-primary hover:bg-primary-hover text-white rounded-full shadow"
                     >
                       <X size={12} />
                     </button>

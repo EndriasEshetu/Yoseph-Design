@@ -26,7 +26,7 @@ const StatCard = ({ title, value, icon: Icon, change }: {
   return (
     <Card className="border-neutral-100 shadow-sm overflow-hidden relative">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-xs font-bold uppercase tracking-widest text-neutral-400">{title}</CardTitle>
+        <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{title}</CardTitle>
         <div className="p-2 bg-neutral-50 rounded-lg">
           <Icon className="w-4 h-4 text-neutral-900" />
         </div>
@@ -36,15 +36,15 @@ const StatCard = ({ title, value, icon: Icon, change }: {
         {change !== null ? (
           <p className="text-xs mt-1 flex items-center gap-1">
             {isPositive ? (
-              <ArrowUpRight className="w-3 h-3 text-green-500" />
+              <ArrowUpRight className="w-3 h-3 text-primary" />
             ) : (
-              <ArrowDownRight className="w-3 h-3 text-red-500" />
+              <ArrowDownRight className="w-3 h-3 text-primary" />
             )}
-            <span className={isPositive ? 'text-green-600' : 'text-red-600'}>{Math.abs(change)}%</span>
-            <span className="text-neutral-400 font-medium ml-1">vs last month</span>
+            <span className={isPositive ? 'text-primary' : 'text-primary'}>{Math.abs(change)}%</span>
+            <span className="text-muted-foreground font-medium ml-1">vs last month</span>
           </p>
         ) : (
-          <p className="text-xs mt-1 flex items-center gap-1 text-neutral-400">
+          <p className="text-xs mt-1 flex items-center gap-1 text-muted-foreground">
             <Minus className="w-3 h-3" />
             <span>No prior data</span>
           </p>
@@ -90,7 +90,7 @@ function ProgressBar({ label, value }: { label: string; value: number }) {
         <span>{label}</span>
         <span>{value}%</span>
       </div>
-      <div className="h-1.5 w-full bg-amber-600 rounded-full overflow-hidden">
+      <div className="h-1.5 w-full bg-primary-hover rounded-full overflow-hidden">
         <div className="h-full bg-white transition-all duration-500" style={{ width: `${Math.min(value, 100)}%` }} />
       </div>
     </div>
@@ -155,7 +155,7 @@ export const DashboardHome: React.FC = () => {
           <CardContent>
             <div className="space-y-6">
               {orders.length === 0 && (
-                <p className="text-sm text-neutral-400">No orders yet.</p>
+                <p className="text-sm text-muted-foreground">No orders yet.</p>
               )}
               {orders.slice(0, 5).map((order) => (
                 <div key={order.id} className="flex items-center justify-between">
@@ -165,12 +165,12 @@ export const DashboardHome: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-sm font-semibold">{order.customer.firstName} {order.customer.lastName}</p>
-                      <p className="text-xs text-neutral-400">{order.customer.email}</p>
+                      <p className="text-xs text-muted-foreground">{order.customer.email}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold">+Br {order.total.toLocaleString()}</p>
-                    <p className="text-[10px] text-neutral-400 uppercase tracking-tighter">{order.status}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-tighter">{order.status}</p>
                   </div>
                 </div>
               ))}
@@ -178,7 +178,7 @@ export const DashboardHome: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="border-neutral-100 shadow-sm bg-amber-500 text-white">
+        <Card className="border-neutral-100 shadow-sm bg-primary text-white">
           <CardHeader>
             <CardTitle className="text-white">Store Insights</CardTitle>
           </CardHeader>

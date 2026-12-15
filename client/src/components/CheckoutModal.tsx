@@ -114,7 +114,7 @@ export const CheckoutModal = ({
 
             <form onSubmit={handleComplete} className="space-y-6">
               <div className="space-y-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                   Shipping Information
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
@@ -124,7 +124,7 @@ export const CheckoutModal = ({
                     </label>
                     <input
                       required
-                      className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                      className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm"
                       placeholder="John"
                       value={formData.firstName}
                       onChange={(e) =>
@@ -138,7 +138,7 @@ export const CheckoutModal = ({
                     </label>
                     <input
                       required
-                      className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                      className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm"
                       placeholder="Doe"
                       value={formData.lastName}
                       onChange={(e) =>
@@ -154,7 +154,7 @@ export const CheckoutModal = ({
                   <input
                     required
                     type="email"
-                    className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                    className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm"
                     placeholder="john@example.com"
                     value={formData.email}
                     onChange={(e) =>
@@ -169,7 +169,7 @@ export const CheckoutModal = ({
                   <input
                     required
                     type="tel"
-                    className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                    className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm"
                     placeholder="09XXXXXXXX"
                     value={formData.phone}
                     pattern="^(09|07)\d{8}$"
@@ -182,7 +182,7 @@ export const CheckoutModal = ({
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                   Delivery Information
                 </h3>
                 <div className="space-y-1">
@@ -190,7 +190,7 @@ export const CheckoutModal = ({
                     Delivery Method
                   </label>
                   <select
-                    className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm bg-white"
+                    className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm bg-white"
                     value={formData.deliveryMethod}
                     onChange={(e) =>
                       setFormData({
@@ -210,7 +210,7 @@ export const CheckoutModal = ({
                         City
                       </label>
                       <input
-                        className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                        className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm"
                         value={formData.city}
                         onChange={(e) =>
                           setFormData({ ...formData, city: e.target.value })
@@ -223,7 +223,7 @@ export const CheckoutModal = ({
                       </label>
                       <input
                         required
-                        className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm"
+                        className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm"
                         value={formData.address}
                         onChange={(e) =>
                           setFormData({ ...formData, address: e.target.value })
@@ -237,7 +237,7 @@ export const CheckoutModal = ({
                     Notes (optional)
                   </label>
                   <textarea
-                    className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm resize-y"
+                    className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm resize-y"
                     value={formData.notes}
                     onChange={(e) =>
                       setFormData({ ...formData, notes: e.target.value })
@@ -247,12 +247,12 @@ export const CheckoutModal = ({
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
                   Payment Method
                 </h3>
                 <select
                   required
-                  className="w-full border-b border-neutral-200 py-2 focus:border-black outline-none text-sm bg-white"
+                  className="w-full border-b border-neutral-200 py-2 focus:border-primary outline-none text-sm bg-white"
                   value={formData.paymentMethod}
                   onChange={(e) =>
                     setFormData({
@@ -270,7 +270,7 @@ export const CheckoutModal = ({
                   </option>
                 </select>
                 {formData.paymentMethod && (
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-muted-foreground">
                     {PAYMENT_INSTRUCTIONS[formData.paymentMethod]}
                   </p>
                 )}
@@ -278,7 +278,7 @@ export const CheckoutModal = ({
 
               <button
                 type="submit"
-                className="w-full bg-amber-500 text-white py-4 mt-8 text-xs font-bold uppercase tracking-widest hover:bg-amber-600 transition-colors"
+                className="w-full bg-primary text-white py-4 mt-8 text-xs font-bold uppercase tracking-widest hover:bg-primary-hover transition-colors"
               >
                 Order Now Br {total.toLocaleString()}
               </button>
@@ -298,16 +298,16 @@ export const CheckoutModal = ({
 
             <div className="space-y-4 mb-8">
               <div className="flex justify-between text-xs">
-                <span className="text-neutral-500 uppercase tracking-wider">
+                <span className="text-muted-foreground uppercase tracking-wider">
                   Subtotal
                 </span>
                 <span>Br {total.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-neutral-500 uppercase tracking-wider">
+                <span className="text-muted-foreground uppercase tracking-wider">
                   Shipping
                 </span>
-                <span className="text-green-600 font-bold uppercase tracking-tighter text-[10px]">
+                <span className="text-primary font-bold uppercase tracking-tighter text-[10px]">
                   {formData.deliveryMethod === "pickup" ? "Pickup" : "Free"}
                 </span>
               </div>
@@ -318,7 +318,7 @@ export const CheckoutModal = ({
             </div>
 
             <div className="space-y-4 pt-4">
-              <div className="flex flex-col gap-3 text-neutral-500">
+              <div className="flex flex-col gap-3 text-muted-foreground">
                 <div className="flex">
                   <Truck size={16} />
                   <span className="text-[10px] uppercase tracking-widest ml-2">
@@ -329,7 +329,7 @@ export const CheckoutModal = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone size={16} />
-                  <span className="text-[10px] uppercase tracking-widest text-green-600 font-bold">
+                  <span className="text-[10px] uppercase tracking-widest text-primary font-bold">
                     +251 947 263 021
                   </span>
                 </div>

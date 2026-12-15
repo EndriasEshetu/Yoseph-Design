@@ -8,7 +8,7 @@ export const StudioSidebar = () => {
   return (
     <aside className="hidden lg:flex flex-col w-56 min-h-screen bg-neutral-50 border-r border-neutral-100 pt-8 pb-12 sticky top-[104px] h-[calc(100vh-104px)]">
       <div className="px-6 mb-8">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-neutral-400 mb-6">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground mb-6">
           Categories
         </h2>
         <nav className="space-y-1">
@@ -19,8 +19,8 @@ export const StudioSidebar = () => {
               onClick={() => setSelectedCategory(category.id)}
               className={`group flex items-center justify-between w-full py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 text-left ${
                 selectedCategory === category.id
-                  ? 'bg-amber-500 text-white'
-                  : 'text-neutral-600 hover:bg-amber-50 hover:text-amber-600'
+                  ? 'bg-primary text-white'
+                  : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
               }`}
               whileHover={{ x: selectedCategory === category.id ? 0 : 4 }}
               whileTap={{ scale: 0.98 }}

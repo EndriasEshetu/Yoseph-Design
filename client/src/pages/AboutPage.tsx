@@ -128,7 +128,7 @@ export const AboutPage = () => {
     <>
       {/* Profile & Essay — Enhanced */}
       <section className="pt-16 pb-20 md:pt-24 md:pb-28 bg-white relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-50/40 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary-soft/40 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none" />
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           {/* Section header */}
           <motion.div
@@ -137,7 +137,7 @@ export const AboutPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-500 block mb-3">
+            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary block mb-3">
               About Me
             </span>
             <h1
@@ -196,7 +196,7 @@ export const AboutPage = () => {
                 </Link>
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3 border border-neutral-300 text-neutral-700 text-sm font-medium rounded-lg hover:border-amber-400 hover:text-amber-600 transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-neutral-300 text-neutral-700 text-sm font-medium rounded-lg hover:border-primary hover:text-primary transition-colors"
                 >
                   Get in Touch
                 </Link>
@@ -212,7 +212,7 @@ export const AboutPage = () => {
               transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
               <div className="relative">
-                <div className="absolute -inset-3 bg-gradient-to-br from-amber-100/60 via-transparent to-neutral-100/60 rounded-[1.4rem] blur-sm" />
+                <div className="absolute -inset-3 bg-gradient-to-br from-primary-soft/60 via-transparent to-neutral-100/60 rounded-[1.4rem] blur-sm" />
                 <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-neutral-100 shadow-2xl ring-1 ring-black/5">
                   <img
                     src={yosephImage}
@@ -239,9 +239,9 @@ export const AboutPage = () => {
                   { label: 'Craft', value: 'Interior' },
                   { label: 'Based in', value: 'Ethiopia' },
                 ].map((stat) => (
-                  <div key={stat.label} className="bg-neutral-50 rounded-xl p-4 text-center border border-neutral-100 hover:border-amber-200 transition-colors group">
-                    <p className="text-lg font-bold text-neutral-800 group-hover:text-amber-600 transition-colors">{stat.value}</p>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-400 mt-0.5">{stat.label}</p>
+                  <div key={stat.label} className="bg-neutral-50 rounded-xl p-4 text-center border border-neutral-100 hover:border-primary-border transition-colors group">
+                    <p className="text-lg font-bold text-neutral-800 group-hover:text-primary transition-colors">{stat.value}</p>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-0.5">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -261,7 +261,7 @@ export const AboutPage = () => {
             viewport={journeyViewport}
             transition={{ duration: 0.65, ease: timelineEaseOut }}
           >
-            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-400 block mb-4">
+            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary block mb-4">
               The Path
             </span>
             <h2
@@ -295,13 +295,13 @@ export const AboutPage = () => {
                 custom={i}
               >
                 {/* Dot */}
-                <div className="absolute left-4 md:left-1/2 top-1 w-3 h-3 rounded-full bg-amber-500 ring-4 ring-neutral-900 -translate-x-1.5 md:-translate-x-1.5 z-10" />
+                <div className="absolute left-4 md:left-1/2 top-1 w-3 h-3 rounded-full bg-primary ring-4 ring-neutral-900 -translate-x-1.5 md:-translate-x-1.5 z-10" />
 
                 {/* Content */}
                 <div className={`ml-12 md:ml-0 md:w-1/2 ${i % 2 === 0 ? 'md:pr-16 md:text-right' : 'md:pl-16'}`}>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">{item.period}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">{item.period}</span>
                   <h3 className="text-xl font-semibold mt-1 mb-2">{item.title}</h3>
-                  <p className="text-sm text-neutral-400 leading-relaxed">{item.description}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
                 </div>
               </motion.div>
             ))}
@@ -313,7 +313,7 @@ export const AboutPage = () => {
       <section className="py-20 md:py-28 bg-neutral-50">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-16">
-            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-neutral-400 block mb-4">
+            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground block mb-4">
               What Drives Me
             </span>
             <h2
@@ -321,7 +321,7 @@ export const AboutPage = () => {
             >
               Core Pillars
             </h2>
-            <p className="mt-4 text-neutral-500 text-sm max-w-xl mx-auto leading-relaxed">
+            <p className="mt-4 text-muted-foreground text-sm max-w-xl mx-auto leading-relaxed">
               Six fundamental principles that guide every design decision, from the first sketch to the finished space.
             </p>
           </div>
@@ -331,42 +331,42 @@ export const AboutPage = () => {
                 icon: Building2,
                 title: 'Architecture',
                 text: 'A holistic approach to building design that balances form, function, and cultural context creating structures that serve communities and stand the test of time.',
-                accent: 'from-amber-500 to-orange-500',
+                accent: 'from-primary to-primary-hover',
               },
               {
                 icon: Paintbrush,
                 title: 'Furniture Design',
                 text: 'Handcrafted and custom-designed furniture that merges Ethiopian craftsmanship with contemporary aesthetics, treating every piece as both art and utility.',
-                accent: 'from-amber-500 to-yellow-500',
+                accent: 'from-primary to-primary-hover',
               },
               {
                 icon: Compass,
                 title: 'Interior Design',
                 text: 'Thoughtfully curated interiors where material, light, and spatial flow come together to create environments that feel personal, warm, and intentional.',
-                accent: 'from-orange-500 to-amber-500',
+                accent: 'from-primary-hover to-primary',
               },
               {
                 icon: BookOpen,
                 title: 'Academic Foundation',
                 text: 'Grounded in rigorous study of architectural theory, structural engineering, and sustainable design, with a commitment to lifelong learning.',
-                accent: 'from-yellow-500 to-amber-500',
+                accent: 'from-primary-hover to-primary',
               },
               {
                 icon: Target,
                 title: 'Vision & Goals',
                 text: 'Building a unified design practice that integrates architecture, interiors, and furniture  celebrating Ethiopian heritage while embracing global innovation.',
-                accent: 'from-amber-600 to-orange-500',
+                accent: 'from-primary to-primary-hover',
               },
               {
                 icon: Award,
                 title: 'Design Philosophy',
                 text: 'Every project tells a story. I believe great design is not decoration but a deeply human act shaping how we live, work, and connect.',
-                accent: 'from-orange-500 to-yellow-500',
+                accent: 'from-primary to-primary-hover',
               },
             ].map((item, i) => (
               <motion.div
                 key={item.title}
-                className="group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-neutral-100 hover:border-amber-200 relative overflow-hidden"
+                className="group bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-neutral-100 hover:border-primary-border relative overflow-hidden"
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
@@ -374,11 +374,11 @@ export const AboutPage = () => {
                 custom={i}
               >
                 <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${item.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                <div className="w-14 h-14 rounded-xl bg-amber-50 flex items-center justify-center mb-6 group-hover:bg-amber-100 transition-colors">
-                  <item.icon size={24} className="text-amber-500" />
+                <div className="w-14 h-14 rounded-xl bg-primary-soft flex items-center justify-center mb-6 group-hover:bg-primary-soft transition-colors">
+                  <item.icon size={24} className="text-primary" />
                 </div>
                 <h3 className="text-lg font-semibold mb-3 text-neutral-800">{item.title}</h3>
-                <p className="text-sm text-neutral-500 leading-relaxed">{item.text}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.text}</p>
               </motion.div>
             ))}
           </div>
@@ -396,7 +396,7 @@ export const AboutPage = () => {
               viewport={{ once: true }}
               variants={fadeIn}
             >
-              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-neutral-400 block mb-4">
+              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground block mb-4">
                 Expertise
               </span>
               <h2
@@ -404,7 +404,7 @@ export const AboutPage = () => {
               >
                 Practice & Tools
               </h2>
-              <p className="text-neutral-500 leading-relaxed text-[15px]">
+              <p className="text-muted-foreground leading-relaxed text-[15px]">
                 Work spans architecture, interiors, and furniture  from concept sketches and spatial planning
                 to detailed documentation and visualization. Below are the main areas of practice and the
                 software used day to day.
@@ -427,10 +427,10 @@ export const AboutPage = () => {
                       key={area.label}
                       variants={fadeUp}
                       custom={i}
-                      className="flex items-center gap-4 rounded-xl border border-neutral-100 bg-neutral-50/80 px-4 py-3.5 transition-colors hover:border-amber-200 hover:bg-amber-50/30"
+                      className="flex items-center gap-4 rounded-xl border border-neutral-100 bg-neutral-50/80 px-4 py-3.5 transition-colors hover:border-primary-border hover:bg-primary-soft/30"
                     >
                       <span
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-amber-600 shadow-sm ring-1 ring-neutral-100"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-primary shadow-sm ring-1 ring-neutral-100"
                         aria-hidden
                       >
                         <area.icon size={22} strokeWidth={1.75} />
@@ -458,10 +458,10 @@ export const AboutPage = () => {
                       key={tool.label}
                       variants={fadeUp}
                       custom={i}
-                      className="flex flex-col items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-4 text-center transition-colors hover:border-amber-300 hover:shadow-sm"
+                      className="flex flex-col items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-4 text-center transition-colors hover:border-primary-border hover:shadow-sm"
                     >
                       <span
-                        className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600"
+                        className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary"
                         aria-hidden
                       >
                         <tool.icon size={20} strokeWidth={1.75} />
@@ -488,10 +488,10 @@ export const AboutPage = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-neutral-400 block mb-8">
+            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground block mb-8">
               Philosophy
             </span>
-            <div className="text-6xl text-amber-300 font-serif mb-4 leading-none">"</div>
+            <div className="text-6xl text-primary font-serif mb-4 leading-none">"</div>
             <blockquote
               className="text-2xl md:text-3xl lg:text-4xl font-light italic leading-snug text-neutral-800 font-playfair"
             >
@@ -504,7 +504,7 @@ export const AboutPage = () => {
               </div>
               <div className="text-left">
                 <p className="text-sm font-semibold text-neutral-800">Yoseph Teferi</p>
-                <p className="text-xs text-neutral-400 uppercase tracking-widest">Architect & Designer</p>
+                <p className="text-xs text-muted-foreground uppercase tracking-widest">Architect & Designer</p>
               </div>
             </div>
           </motion.div>

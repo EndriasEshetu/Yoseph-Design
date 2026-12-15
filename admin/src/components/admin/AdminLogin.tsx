@@ -46,7 +46,7 @@ export const AdminLogin: React.FC = () => {
       <Card className="w-full max-w-md border-neutral-200">
         <CardHeader className="space-y-1 text-center">
           <div className="flex justify-center mb-4">
-            <div className="p-3 bg-amber-500 rounded-lg">
+            <div className="p-3 bg-primary rounded-lg">
               <Layout className="w-6 h-6 text-white" />
             </div>
           </div>

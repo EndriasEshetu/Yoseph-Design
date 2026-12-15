@@ -73,7 +73,7 @@ export const ProductManagement: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search products..."
             className="pl-10"
@@ -92,7 +92,7 @@ export const ProductManagement: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-100 overflow-hidden shadow-sm">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-neutral-400" />
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
           <Table>
@@ -110,7 +110,7 @@ export const ProductManagement: React.FC = () => {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-8 text-neutral-500"
+                    className="text-center py-8 text-muted-foreground"
                   >
                     No products found. Make sure the server is running.
                   </TableCell>
@@ -130,7 +130,7 @@ export const ProductManagement: React.FC = () => {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-neutral-400">
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                             <ImageIcon className="w-4 h-4" />
                           </div>
                         )}
@@ -168,7 +168,7 @@ export const ProductManagement: React.FC = () => {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleDelete(product.id)}
-                            className="gap-2 text-red-600 focus:text-red-600"
+                            className="gap-2 text-primary focus:text-primary"
                           >
                             <Trash2 className="w-4 h-4" /> Delete
                           </DropdownMenuItem>

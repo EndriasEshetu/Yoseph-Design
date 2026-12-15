@@ -160,7 +160,7 @@ export const ClientAccessManagement = () => {
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-[340px_1fr]">
       <section className="rounded-2xl border border-neutral-100 bg-white p-4 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-neutral-500">
+          <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
             Registered Clients
           </h2>
           <Button
@@ -176,7 +176,7 @@ export const ClientAccessManagement = () => {
         </div>
 
         <div className="relative mb-3">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -195,14 +195,14 @@ export const ClientAccessManagement = () => {
                 onClick={() => setSelectedUserId(user.id)}
                 className={`w-full rounded-xl border px-3 py-3 text-left transition-colors ${
                   isActive
-                    ? "border-amber-300 bg-amber-50"
+                    ? "border-primary-border bg-primary-soft"
                     : "border-neutral-200 hover:border-neutral-300"
                 }`}
               >
                 <p className="truncate text-sm font-semibold text-neutral-800">
                   {user.email}
                 </p>
-                <p className="mt-1 text-[11px] uppercase tracking-wider text-neutral-400">
+                <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
                   {user.purchasedModels.length} purchased •{" "}
                   {user.grantedModelIds.length} granted
                 </p>
@@ -210,7 +210,7 @@ export const ClientAccessManagement = () => {
             );
           })}
           {!loading && filteredUsers.length === 0 && (
-            <p className="py-6 text-center text-sm text-neutral-400">
+            <p className="py-6 text-center text-sm text-muted-foreground">
               No client users found.
             </p>
           )}
@@ -219,7 +219,7 @@ export const ClientAccessManagement = () => {
 
       <section className="rounded-2xl border border-neutral-100 bg-white p-4 md:p-6 shadow-sm">
         {!selectedUser ? (
-          <div className="flex h-[40vh] items-center justify-center text-neutral-400">
+          <div className="flex h-[40vh] items-center justify-center text-muted-foreground">
             Select a client to manage model access.
           </div>
         ) : (
@@ -229,7 +229,7 @@ export const ClientAccessManagement = () => {
                 <h3 className="text-lg font-semibold tracking-tight text-neutral-900">
                   Client Access Control
                 </h3>
-                <p className="text-sm text-neutral-500">{selectedUser.email}</p>
+                <p className="text-sm text-muted-foreground">{selectedUser.email}</p>
               </div>
               <Badge
                 variant="outline"
@@ -259,7 +259,7 @@ export const ClientAccessManagement = () => {
                         <p className="truncate text-sm font-semibold text-neutral-900">
                           {model.name}
                         </p>
-                        <p className="mt-1 text-[11px] uppercase tracking-wider text-neutral-400">
+                        <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
                           Formats:{" "}
                           {model.formats.length
                             ? model.formats.join(", ")
@@ -276,8 +276,8 @@ export const ClientAccessManagement = () => {
                         }
                         className={
                           allowed
-                            ? "border-red-200 text-red-600 hover:bg-red-50"
-                            : "bg-emerald-600 hover:bg-emerald-700"
+                            ? "border-primary-border text-primary hover:bg-primary-soft"
+                            : "bg-primary hover:bg-primary-hover"
                         }
                       >
                         {busy ? (
@@ -296,11 +296,11 @@ export const ClientAccessManagement = () => {
 
                     <div className="mt-3 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider">
                       {allowed ? (
-                        <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                        <span className="inline-flex items-center gap-1.5 text-primary-hover">
                           <UserCheck className="h-3.5 w-3.5" /> Access Enabled
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-neutral-500">
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                           <ShieldOff className="h-3.5 w-3.5" /> Access Disabled
                         </span>
                       )}
@@ -310,7 +310,7 @@ export const ClientAccessManagement = () => {
               })}
 
               {selectedUser.purchasedModels.length === 0 && (
-                <p className="rounded-xl border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-400">
+                <p className="rounded-xl border border-dashed border-neutral-300 p-6 text-center text-sm text-muted-foreground">
                   This client has no confirmed purchases yet.
                 </p>
               )}

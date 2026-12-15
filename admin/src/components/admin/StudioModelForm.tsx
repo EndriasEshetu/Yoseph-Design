@@ -305,12 +305,12 @@ export const StudioModelForm = ({ isOpen, onClose, model }: StudioModelFormProps
                   </div>
                   {imageMode === 'upload' ? (
                     <div
-                      className="border-2 border-dashed rounded-lg p-4 text-center cursor-pointer hover:border-amber-400 transition-colors"
+                      className="border-2 border-dashed rounded-lg p-4 text-center cursor-pointer hover:border-primary transition-colors"
                       onClick={() => imageInputRef.current?.click()}
                     >
                       <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0])} />
-                      {isUploadingImage ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-amber-500" /> : <Upload className="w-6 h-6 mx-auto text-neutral-400" />}
-                      <p className="text-xs text-neutral-500 mt-1">Click to upload image</p>
+                      {isUploadingImage ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" /> : <Upload className="w-6 h-6 mx-auto text-muted-foreground" />}
+                      <p className="text-xs text-muted-foreground mt-1">Click to upload image</p>
                     </div>
                   ) : (
                     <FormControl>
@@ -347,12 +347,12 @@ export const StudioModelForm = ({ isOpen, onClose, model }: StudioModelFormProps
                   </div>
                   {pdfMode === 'upload' ? (
                     <div
-                      className="border-2 border-dashed rounded-lg p-4 text-center cursor-pointer hover:border-amber-400 transition-colors"
+                      className="border-2 border-dashed rounded-lg p-4 text-center cursor-pointer hover:border-primary transition-colors"
                       onClick={() => pdfInputRef.current?.click()}
                     >
                       <input ref={pdfInputRef} type="file" accept="application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handlePdfUpload(e.target.files[0])} />
-                      {isUploadingPdf ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-amber-500" /> : <FileText className="w-6 h-6 mx-auto text-neutral-400" />}
-                      <p className="text-xs text-neutral-500 mt-1">Click to upload PDF</p>
+                      {isUploadingPdf ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" /> : <FileText className="w-6 h-6 mx-auto text-muted-foreground" />}
+                      <p className="text-xs text-muted-foreground mt-1">Click to upload PDF</p>
                     </div>
                   ) : (
                     <FormControl>
@@ -361,7 +361,7 @@ export const StudioModelForm = ({ isOpen, onClose, model }: StudioModelFormProps
                   )}
                   {(pdfUrl || pdfFileName) && (
                     <div className="flex items-center gap-2 mt-2 p-2.5 bg-neutral-50 rounded-lg border border-neutral-100">
-                      <FileText size={16} className="text-amber-500 shrink-0" />
+                      <FileText size={16} className="text-primary shrink-0" />
                       <span className="text-xs text-neutral-600 truncate flex-1">
                         {pdfFileName || extractFileName(pdfUrl || '')}
                       </span>
@@ -370,7 +370,7 @@ export const StudioModelForm = ({ isOpen, onClose, model }: StudioModelFormProps
                       </button>
                     </div>
                   )}
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-muted-foreground">
                     PDF shown in "View Details" on the Studio page.
                   </p>
                   <FormMessage />

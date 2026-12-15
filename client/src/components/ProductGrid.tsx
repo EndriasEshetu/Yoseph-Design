@@ -51,14 +51,14 @@ export const ProductGrid = () => {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="text-center py-16 text-neutral-500">
+        <div className="text-center py-16 text-muted-foreground">
           <p className="text-lg">No products found.</p>
           <p className="text-sm mt-2">
             Make sure the API is reachable ({API_URL}).
           </p>
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="text-center py-16 text-neutral-500">
+        <div className="text-center py-16 text-muted-foreground">
           <p className="text-lg">No products in this category yet.</p>
           <p className="text-sm mt-2">Try another category from the sidebar.</p>
         </div>

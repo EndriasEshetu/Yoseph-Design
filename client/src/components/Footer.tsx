@@ -87,7 +87,7 @@ export const Footer = () => {
               <h3 className="text-lg font-semibold mb-1">
                 Join Our Newsletter
               </h3>
-              <p className="text-sm text-neutral-400">
+              <p className="text-sm text-muted-foreground">
                 Get exclusive offers and design inspiration delivered to your
                 inbox.
               </p>
@@ -107,7 +107,7 @@ export const Footer = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-amber-500 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-amber-600 transition-colors disabled:opacity-60 disabled:pointer-events-none inline-flex items-center gap-2"
+                className="bg-primary text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-60 disabled:pointer-events-none inline-flex items-center gap-2"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -134,7 +134,7 @@ export const Footer = () => {
                 {SITE_NAME}
               </span>
             </Link>
-            <p className="text-neutral-400 text-sm leading-relaxed mb-6">
+            <p className="text-muted-foreground text-sm leading-relaxed mb-6">
               Curating exceptional architectural design for modern living
               spaces. Quality furniture that transforms your home.
             </p>
@@ -145,7 +145,7 @@ export const Footer = () => {
                     key={social.name}
                     aria-label={`${social.name} unavailable`}
                     title={`${social.name} coming soon`}
-                    className="w-9 h-9 rounded-full bg-neutral-800/70 flex items-center justify-center text-neutral-500 cursor-not-allowed"
+                    className="w-9 h-9 rounded-full bg-neutral-800/70 flex items-center justify-center text-muted-foreground cursor-not-allowed"
                   >
                     <social.icon size={16} />
                   </span>
@@ -156,7 +156,7 @@ export const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={social.name}
-                    className="w-9 h-9 rounded-full bg-neutral-800 flex items-center justify-center text-neutral-400 hover:bg-amber-500 hover:text-white transition-all"
+                    className="w-9 h-9 rounded-full bg-neutral-800 flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
                   >
                     <social.icon size={16} />
                   </a>
@@ -170,7 +170,7 @@ export const Footer = () => {
             <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] mb-5 text-neutral-300">
               Categories
             </h4>
-            <ul className="space-y-3 text-sm text-neutral-400">
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link
                   to="/?category=LIVING"
@@ -179,7 +179,7 @@ export const Footer = () => {
                       .getElementById("collection")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Living Room
                 </Link>
@@ -192,7 +192,7 @@ export const Footer = () => {
                       .getElementById("collection")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Bedroom
                 </Link>
@@ -205,7 +205,7 @@ export const Footer = () => {
                       .getElementById("collection")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Dining
                 </Link>
@@ -218,7 +218,7 @@ export const Footer = () => {
                       .getElementById("collection")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Office
                 </Link>
@@ -231,7 +231,7 @@ export const Footer = () => {
                       .getElementById("collection")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Outdoor
                 </Link>
@@ -244,7 +244,7 @@ export const Footer = () => {
                       .getElementById("collection")
                       ?.scrollIntoView({ behavior: "smooth" })
                   }
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Decor
                 </Link>
@@ -257,11 +257,11 @@ export const Footer = () => {
             <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] mb-5 text-neutral-300">
               Support
             </h4>
-            <ul className="space-y-3 text-sm text-neutral-400">
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link
                   to="/contact?topic=faqs"
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   FAQs
                 </Link>
@@ -269,7 +269,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/contact?topic=order-tracking"
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Order Tracking
                 </Link>
@@ -277,7 +277,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/contact?topic=size-guide"
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Size Guide
                 </Link>
@@ -285,7 +285,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/about"
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   About Us
                 </Link>
@@ -293,7 +293,7 @@ export const Footer = () => {
               <li>
                 <Link
                   to="/contact"
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   Contact Us
                 </Link>
@@ -306,7 +306,7 @@ export const Footer = () => {
             <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] mb-5 text-neutral-300">
               Contact
             </h4>
-            <ul className="space-y-4 text-sm text-neutral-400">
+            <ul className="space-y-4 text-sm text-muted-foreground">
               <li className="flex items-start gap-3">
                 <MapPin size={18} className="shrink-0 mt-0.5" />
                 <span>Addis Ababa, Ethiopia</span>
@@ -315,7 +315,7 @@ export const Footer = () => {
                 <Phone size={18} className="shrink-0" />
                 <a
                   href="tel:+251947263021"
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   +251 947 263 021
                 </a>
@@ -324,7 +324,7 @@ export const Footer = () => {
                 <Mail size={18} className="shrink-0" />
                 <a
                   href={SOCIAL_LINKS.email}
-                  className="hover:text-amber-400 transition-colors"
+                  className="hover:text-primary transition-colors"
                 >
                   {CONTACT_EMAIL}
                 </a>
@@ -338,19 +338,19 @@ export const Footer = () => {
       <div className="border-t border-neutral-800">
         <div className="container mx-auto px-4 md:px-6 py-6">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-muted-foreground">
               © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
             </p>
-            <div className="flex gap-6 text-xs text-neutral-500">
+            <div className="flex gap-6 text-xs text-muted-foreground">
               <Link
                 to="/privacy-policy"
-                className="hover:text-amber-400 transition-colors"
+                className="hover:text-primary transition-colors"
               >
                 Privacy Policy
               </Link>
               <Link
                 to="/terms"
-                className="hover:text-amber-400 transition-colors"
+                className="hover:text-primary transition-colors"
               >
                 Terms of Service
               </Link>

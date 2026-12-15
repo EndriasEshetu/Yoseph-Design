@@ -373,13 +373,13 @@ export const ModelManagement: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-muted-foreground">
             Attach 3D model files to your products. Only products with files
             will show the download option to customers.
           </p>
         </div>
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search products..."
             className="pl-10"
@@ -393,7 +393,7 @@ export const ModelManagement: React.FC = () => {
       <div className="bg-white rounded-2xl border border-neutral-100 overflow-hidden shadow-sm">
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-neutral-400" />
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
           <Table>
@@ -411,7 +411,7 @@ export const ModelManagement: React.FC = () => {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="text-center py-8 text-neutral-500"
+                    className="text-center py-8 text-muted-foreground"
                   >
                     No products found.
                   </TableCell>
@@ -434,7 +434,7 @@ export const ModelManagement: React.FC = () => {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-neutral-400">
+                            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                               <ImageIcon className="w-4 h-4" />
                             </div>
                           )}
@@ -442,7 +442,7 @@ export const ModelManagement: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         <p className="font-medium text-sm">{product.name}</p>
-                        <p className="text-xs text-neutral-400">
+                        <p className="text-xs text-muted-foreground">
                           Br {product.price.toLocaleString()}
                         </p>
                       </TableCell>
@@ -457,14 +457,14 @@ export const ModelManagement: React.FC = () => {
                             {files.map((f) => (
                               <Badge
                                 key={f.format}
-                                className="bg-amber-100 text-amber-800 border-0 text-[10px] font-mono"
+                                className="bg-primary-soft text-primary-hover border-0 text-[10px] font-mono"
                               >
                                 .{f.format.toLowerCase()}
                               </Badge>
                             ))}
                           </div>
                         ) : (
-                          <span className="text-xs text-neutral-400 italic">
+                          <span className="text-xs text-muted-foreground italic">
                             No 3D files
                           </span>
                         )}
@@ -490,7 +490,7 @@ export const ModelManagement: React.FC = () => {
                             {hasFiles && (
                               <DropdownMenuItem
                                 onClick={() => handleClearAll(product)}
-                                className="gap-2 text-red-600"
+                                className="gap-2 text-primary"
                               >
                                 <Trash2 className="w-4 h-4" /> Remove All Files
                               </DropdownMenuItem>
@@ -515,7 +515,7 @@ export const ModelManagement: React.FC = () => {
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Box size={18} className="text-amber-500" />
+              <Box size={18} className="text-primary" />
               Manage 3D Files
             </DialogTitle>
             <DialogDescription>
@@ -548,7 +548,7 @@ export const ModelManagement: React.FC = () => {
                         type="button"
                         onClick={() => removeFormat(index)}
                         disabled={isUploading}
-                        className="p-1.5 text-red-500 hover:bg-red-50 rounded transition-colors shrink-0"
+                        className="p-1.5 text-primary hover:bg-primary-soft rounded transition-colors shrink-0"
                       >
                         <X size={14} />
                       </button>
@@ -566,12 +566,12 @@ export const ModelManagement: React.FC = () => {
                       onDrop={(e) => onDropFile(e, index)}
                       className={`rounded-md border border-dashed px-3 py-2 transition-colors ${
                         dragOverIndex === index
-                          ? "border-amber-400 bg-amber-50"
+                          ? "border-primary bg-primary-soft"
                           : "border-neutral-300 bg-white"
                       }`}
                     >
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-[11px] text-neutral-500">
+                        <p className="text-[11px] text-muted-foreground">
                           Drag and drop .{file.format.toLowerCase()} file here
                           or choose file.
                         </p>
@@ -603,7 +603,7 @@ export const ModelManagement: React.FC = () => {
                             value={uploadProgressByIndex[index] ?? 0}
                             className="flex-1"
                           />
-                          <span className="w-10 text-right text-[11px] text-neutral-500">
+                          <span className="w-10 text-right text-[11px] text-muted-foreground">
                             {uploadProgressByIndex[index] ?? 0}%
                           </span>
                         </div>
@@ -615,8 +615,8 @@ export const ModelManagement: React.FC = () => {
             ) : (
               <div className="text-center py-6 bg-neutral-50 rounded-lg border border-dashed border-neutral-200">
                 <Box size={24} className="mx-auto text-neutral-300 mb-2" />
-                <p className="text-sm text-neutral-500">No 3D files attached</p>
-                <p className="text-xs text-neutral-400 mt-0.5">
+                <p className="text-sm text-muted-foreground">No 3D files attached</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
                   Click a format below to add it
                 </p>
               </div>
@@ -624,7 +624,7 @@ export const ModelManagement: React.FC = () => {
 
             {/* Add format buttons */}
             <div>
-              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                 Add format
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -636,16 +636,16 @@ export const ModelManagement: React.FC = () => {
                     type="button"
                     onClick={() => addFormat(format)}
                     disabled={isUploading}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-dashed border-neutral-300 rounded-lg hover:border-amber-400 hover:bg-amber-50 text-neutral-600 hover:text-amber-700 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-dashed border-neutral-300 rounded-lg hover:border-primary hover:bg-primary-soft text-neutral-600 hover:text-primary-hover transition-colors"
                   >
                     <Plus size={12} />.{format.toLowerCase()}
-                    <span className="text-[10px] text-neutral-400 hidden sm:inline">
+                    <span className="text-[10px] text-muted-foreground hidden sm:inline">
                       — {FORMAT_DESC[format]?.split(" — ")[1]}
                     </span>
                   </button>
                 ))}
                 {localFiles.length === MODEL_FORMATS.length && (
-                  <p className="text-xs text-neutral-400 py-2">
+                  <p className="text-xs text-muted-foreground py-2">
                     All formats added
                   </p>
                 )}

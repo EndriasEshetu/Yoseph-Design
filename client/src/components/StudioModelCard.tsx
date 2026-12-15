@@ -60,7 +60,7 @@ export const StudioModelCard = ({ model, onViewDetails }: StudioModelCardProps) 
               e.stopPropagation();
               onViewDetails();
             }}
-            className="bg-white text-black px-5 py-3 flex items-center gap-2 hover:bg-neutral-900 hover:text-white transition-colors text-sm font-medium uppercase tracking-wider"
+            className="bg-white text-foreground px-5 py-3 flex items-center gap-2 hover:bg-neutral-900 hover:text-white transition-colors text-sm font-medium uppercase tracking-wider"
             title="View Details"
           >
             <Eye size={18} />
@@ -79,10 +79,10 @@ export const StudioModelCard = ({ model, onViewDetails }: StudioModelCardProps) 
         <h3 className="text-sm font-medium uppercase tracking-wider text-neutral-800 line-clamp-1">
           {model.name}
         </h3>
-        <p className="text-xs text-neutral-500 mt-1">{model.category}</p>
+        <p className="text-xs text-muted-foreground mt-1">{model.category}</p>
         <button
           onClick={onViewDetails}
-          className="mt-3 w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-colors md:hidden rounded-4xl"
+          className="mt-3 w-full bg-primary hover:bg-primary-hover text-white py-2.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-colors md:hidden rounded-4xl"
         >
           <Eye size={16} />
           View Details
