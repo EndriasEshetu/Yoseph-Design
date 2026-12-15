@@ -1,11 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { YozaWordmark } from './YozaWordmark';
 import heroImage from '../assets/yoza-hero.png';
 
 export const Hero = () => {
   return (
     <section className="relative h-[80vh] flex items-end overflow-hidden">
+      <h1 className="sr-only">Yoza, Beyond Imagination</h1>
+
       {/* Hero Image Background */}
       <div className="absolute inset-0 z-0">
         <img 
@@ -15,6 +18,11 @@ export const Hero = () => {
         />
         <div className="absolute inset-0 bg-black/10" />
       </div>
+
+      <YozaWordmark
+        className="absolute left-1/2 top-[18%] z-10 w-[80%] max-w-[360px] -translate-x-1/2 md:left-[5%] md:top-[22%] md:w-[38%] md:max-w-[560px] md:translate-x-0"
+        wordmarkColor="#8D1238"
+      />
 
       <div className="container mx-auto px-4 md:px-6 pb-12 md:pb-16 relative z-10">
         <div className="max-w-2xl">
