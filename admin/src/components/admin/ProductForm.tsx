@@ -533,7 +533,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     <button
                       type="button"
                       onClick={() => removeAdditionalImage(index)}
-                      className="absolute -top-1 -right-1 p-1 bg-primary hover:bg-primary-hover text-white rounded-full shadow"
+                      className="absolute -top-1 -right-1 p-1 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-full shadow"
                     >
                       <X size={12} />
                     </button>

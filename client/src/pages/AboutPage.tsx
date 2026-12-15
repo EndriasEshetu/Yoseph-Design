@@ -141,7 +141,7 @@ export const AboutPage = () => {
               About Me
             </span>
             <h1
-              className="text-4xl md:text-5xl lg:text-[3.4rem] font-light text-neutral-800 leading-tight font-playfair"
+              className="text-4xl md:text-5xl lg:text-[3.4rem] font-light text-foreground leading-tight font-playfair"
             >
               The Architect Behind <br className="hidden md:block" />
               <span className="italic">the Vision</span>
@@ -158,7 +158,7 @@ export const AboutPage = () => {
             >
               <div className="space-y-6 text-neutral-600 leading-[1.85] text-[15.5px]">
                 <motion.p variants={fadeUp} custom={0}>
-                  I&apos;m <span className="font-bold text-neutral-800">Yoseph Teferi</span>, an architect driven by the belief that design shapes human experience.
+                  I&apos;m <span className="font-bold text-foreground">Yoseph Teferi</span>, an architect driven by the belief that design shapes human experience.
                   Rooted in Ethiopia, my work blends culture, functionality, and aesthetics creating
                   spaces that speak to both heritage and modernity.
                 </motion.p>
@@ -240,7 +240,7 @@ export const AboutPage = () => {
                   { label: 'Based in', value: 'Ethiopia' },
                 ].map((stat) => (
                   <div key={stat.label} className="bg-neutral-50 rounded-xl p-4 text-center border border-neutral-100 hover:border-primary-border transition-colors group">
-                    <p className="text-lg font-bold text-neutral-800 group-hover:text-primary transition-colors">{stat.value}</p>
+                    <p className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">{stat.value}</p>
                     <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-0.5">{stat.label}</p>
                   </div>
                 ))}
@@ -252,7 +252,7 @@ export const AboutPage = () => {
 
       {/* Journey Timeline */}
       <section className="py-20 md:py-28 bg-neutral-900 text-white relative overflow-hidden scroll-mt-24">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(245,158,11,0.08),_transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_color-mix(in_srgb,var(--primary)_8%,transparent),_transparent_60%)]" />
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <motion.div
             className="text-center mb-16"
@@ -317,7 +317,7 @@ export const AboutPage = () => {
               What Drives Me
             </span>
             <h2
-              className="text-3xl md:text-4xl font-light text-neutral-800 font-playfair"
+              className="text-3xl md:text-4xl font-light text-foreground font-playfair"
             >
               Core Pillars
             </h2>
@@ -377,7 +377,7 @@ export const AboutPage = () => {
                 <div className="w-14 h-14 rounded-xl bg-primary-soft flex items-center justify-center mb-6 group-hover:bg-primary-soft transition-colors">
                   <item.icon size={24} className="text-primary" />
                 </div>
-                <h3 className="text-lg font-semibold mb-3 text-neutral-800">{item.title}</h3>
+                <h3 className="text-lg font-semibold mb-3 text-foreground">{item.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.text}</p>
               </motion.div>
             ))}
@@ -400,7 +400,7 @@ export const AboutPage = () => {
                 Expertise
               </span>
               <h2
-                className="text-3xl md:text-4xl font-light text-neutral-800 mb-5 font-playfair"
+                className="text-3xl md:text-4xl font-light text-foreground mb-5 font-playfair"
               >
                 Practice & Tools
               </h2>
@@ -418,7 +418,7 @@ export const AboutPage = () => {
                 viewport={{ once: true, margin: '-40px' }}
                 variants={staggerContainer}
               >
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.25em] text-neutral-800 mb-5">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.25em] text-foreground mb-5">
                   Areas of practice
                 </h3>
                 <ul className="space-y-4">
@@ -449,7 +449,7 @@ export const AboutPage = () => {
                 viewport={{ once: true, margin: '-40px' }}
                 variants={staggerContainer}
               >
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.25em] text-neutral-800 mb-5">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.25em] text-foreground mb-5">
                   Software & visualization
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -493,7 +493,7 @@ export const AboutPage = () => {
             </span>
             <div className="text-6xl text-primary font-serif mb-4 leading-none">"</div>
             <blockquote
-              className="text-2xl md:text-3xl lg:text-4xl font-light italic leading-snug text-neutral-800 font-playfair"
+              className="text-2xl md:text-3xl lg:text-4xl font-light italic leading-snug text-foreground font-playfair"
             >
               Architecture is not just about buildings. It is about the lives that unfold within them,
               the stories they hold, and the futures they inspire.
@@ -503,7 +503,7 @@ export const AboutPage = () => {
                 <img src={yosephImage} alt="Yoseph" width={896} height={1195} loading="lazy" decoding="async" className="w-full h-full object-cover" />
               </div>
               <div className="text-left">
-                <p className="text-sm font-semibold text-neutral-800">Yoseph Teferi</p>
+                <p className="text-sm font-semibold text-foreground">Yoseph Teferi</p>
                 <p className="text-xs text-muted-foreground uppercase tracking-widest">Architect & Designer</p>
               </div>
             </div>

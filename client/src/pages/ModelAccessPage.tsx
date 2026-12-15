@@ -81,7 +81,7 @@ export const ModelAccessPage = () => {
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-neutral-50 px-4 py-10 md:py-14">
       <div className="mx-auto grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_20px_50px_rgba(0,0,0,0.06)] md:grid-cols-2">
-        <section className="relative hidden flex-col justify-between bg-[linear-gradient(135deg,#111827_0%,#1f2937_45%,#92400e_100%)] p-8 text-white md:flex">
+        <section className="relative hidden flex-col justify-between bg-[linear-gradient(135deg,#111827_0%,#1f2937_45%,var(--primary)_100%)] p-8 text-white md:flex">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white/90">
               <Box size={12} /> 3D Access
@@ -105,7 +105,7 @@ export const ModelAccessPage = () => {
           <div className="mb-5 flex items-center justify-between">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-600 hover:text-neutral-900"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-600 hover:text-foreground"
             >
               <ArrowLeft size={14} /> Back to Site
             </Link>
@@ -135,7 +135,7 @@ export const ModelAccessPage = () => {
             </div>
           </div>
 
-          <h2 className="text-2xl font-semibold tracking-tight text-neutral-900">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
             {mode === "register" ? "Create 3D Client Account" : "Client Login"}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -175,7 +175,7 @@ export const ModelAccessPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
+              className="w-full rounded-lg bg-primary px-4 py-3 text-xs font-bold uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60"
             >
               {loading
                 ? mode === "register"

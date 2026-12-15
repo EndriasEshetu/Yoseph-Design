@@ -178,7 +178,7 @@ export const Product3DModal = ({
                         </Dialog.Close>
                       </div>
 
-                      <p className="text-xs sm:text-sm font-medium text-neutral-800 mb-0.5">
+                      <p className="text-xs sm:text-sm font-medium text-foreground mb-0.5">
                         {product.name}
                       </p>
                       <p className="text-[10px] sm:text-xs text-muted-foreground mb-3 sm:mb-4 md:mb-5">
@@ -246,7 +246,7 @@ export const Product3DModal = ({
                                   }`}
                                 >
                                   <div className="flex-1 min-w-0">
-                                    <span className="text-[10px] sm:text-xs font-bold text-neutral-800 block">
+                                    <span className="text-[10px] sm:text-xs font-bold text-foreground block">
                                       .{extension}
                                     </span>
                                     <span className="text-[9px] sm:text-[10px] text-muted-foreground block mt-0.5 leading-tight">
@@ -286,7 +286,7 @@ export const Product3DModal = ({
 
                       <button
                         onClick={handleAddToCart}
-                        className="w-full bg-primary text-white py-2.5 sm:py-3 md:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-primary-hover transition-all flex items-center justify-center gap-2 rounded-lg shadow-lg hover:shadow-xl"
+                        className="w-full bg-primary text-primary-foreground py-2.5 sm:py-3 md:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider hover:bg-primary-hover transition-all flex items-center justify-center gap-2 rounded-lg shadow-lg hover:shadow-xl"
                       >
                         <ShoppingBag size={16} className="sm:hidden" />
                         <ShoppingBag size={18} className="hidden sm:block" />

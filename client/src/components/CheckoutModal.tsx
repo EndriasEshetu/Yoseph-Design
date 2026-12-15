@@ -278,7 +278,7 @@ export const CheckoutModal = ({
 
               <button
                 type="submit"
-                className="w-full bg-primary text-white py-4 mt-8 text-xs font-bold uppercase tracking-widest hover:bg-primary-hover transition-colors"
+                className="w-full bg-primary text-primary-foreground py-4 mt-8 text-xs font-bold uppercase tracking-widest hover:bg-primary-hover transition-colors"
               >
                 Order Now Br {total.toLocaleString()}
               </button>

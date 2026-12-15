@@ -490,7 +490,7 @@ export const ModelManagement: React.FC = () => {
                             {hasFiles && (
                               <DropdownMenuItem
                                 onClick={() => handleClearAll(product)}
-                                className="gap-2 text-primary"
+                                className="gap-2 text-error-foreground"
                               >
                                 <Trash2 className="w-4 h-4" /> Remove All Files
                               </DropdownMenuItem>
@@ -548,7 +548,7 @@ export const ModelManagement: React.FC = () => {
                         type="button"
                         onClick={() => removeFormat(index)}
                         disabled={isUploading}
-                        className="p-1.5 text-primary hover:bg-primary-soft rounded transition-colors shrink-0"
+                        className="p-1.5 text-error-foreground hover:bg-error-soft rounded transition-colors shrink-0"
                       >
                         <X size={14} />
                       </button>

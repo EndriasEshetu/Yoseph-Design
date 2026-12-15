@@ -70,7 +70,7 @@ export const PrivacyPolicyPage = () => {
               <ShieldCheck size={14} />
               Privacy Policy
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-light text-neutral-900 leading-tight font-playfair">
+            <h1 className="text-4xl md:text-5xl lg:text-[3.5rem] font-light text-foreground leading-tight font-playfair">
               How we handle your information.
             </h1>
             <p className="mt-5 text-[15px] md:text-base leading-8 text-neutral-600 max-w-2xl">
@@ -98,7 +98,7 @@ export const PrivacyPolicyPage = () => {
                     <section.icon size={20} />
                   </div>
                   <div>
-                    <h2 className="text-lg md:text-xl font-semibold text-neutral-900">
+                    <h2 className="text-lg md:text-xl font-semibold text-foreground">
                       {section.title}
                     </h2>
                     <p className="mt-3 text-sm md:text-[15px] leading-7 text-neutral-600">

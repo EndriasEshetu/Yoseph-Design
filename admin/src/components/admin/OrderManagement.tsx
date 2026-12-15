@@ -42,11 +42,11 @@ import { format } from "date-fns";
 
 const StatusBadge = ({ status }: { status: OrderStatus }) => {
   const styles = {
-    pending: "bg-primary-soft text-primary-hover",
+    pending: "bg-warning-soft text-warning-foreground",
     processed: "bg-primary-soft text-primary-hover",
-    shipped: "bg-primary-soft text-primary-hover",
-    delivered: "bg-primary-soft text-primary-hover",
-    cancelled: "bg-primary-soft text-primary-hover",
+    shipped: "bg-primary-border text-primary-hover",
+    delivered: "bg-success-soft text-success-foreground",
+    cancelled: "bg-error-soft text-error-foreground",
   };
 
   return (
@@ -210,7 +210,7 @@ export const OrderManagement: React.FC = () => {
                           }
                           className="gap-2"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-primary" />{" "}
+                          <CheckCircle2 className="w-4 h-4 text-success-foreground" />{" "}
                           Mark as Processed
                         </DropdownMenuItem>
                         <DropdownMenuItem

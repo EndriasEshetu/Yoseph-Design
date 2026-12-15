@@ -20,7 +20,7 @@ export const StudioPage = () => {
             Studio
           </span>
           <blockquote
-            className="text-3xl md:text-4xl lg:text-5xl font-light italic leading-snug text-neutral-800 font-playfair"
+            className="text-3xl md:text-4xl lg:text-5xl font-light italic leading-snug text-foreground font-playfair"
           >
             "Every project tells a story of precision, vision and purpose  from concept sketches to fully realized designs."
           </blockquote>

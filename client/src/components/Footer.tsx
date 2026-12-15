@@ -107,7 +107,7 @@ export const Footer = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-primary text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-60 disabled:pointer-events-none inline-flex items-center gap-2"
+                className="bg-primary text-primary-foreground px-6 py-3 rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors disabled:opacity-60 disabled:pointer-events-none inline-flex items-center gap-2"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -156,7 +156,7 @@ export const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={social.name}
-                    className="w-9 h-9 rounded-full bg-neutral-800 flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-white transition-all"
+                    className="w-9 h-9 rounded-full bg-neutral-800 flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all"
                   >
                     <social.icon size={16} />
                   </a>

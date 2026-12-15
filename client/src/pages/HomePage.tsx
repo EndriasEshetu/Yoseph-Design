@@ -34,7 +34,7 @@ export const HomePage = () => {
          <div className="container mx-auto px-4 text-center max-w-3xl">
             <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground block mb-8">Our Philosophy</span>
             <blockquote 
-              className="text-3xl md:text-4xl lg:text-5xl font-light italic leading-snug text-neutral-800 font-playfair"
+              className="text-3xl md:text-4xl lg:text-5xl font-light italic leading-snug text-foreground font-playfair"
             >
               "Great design transforms a house into a home where every piece tells a story and every space inspires living."
             </blockquote>

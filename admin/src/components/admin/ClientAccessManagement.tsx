@@ -199,7 +199,7 @@ export const ClientAccessManagement = () => {
                     : "border-neutral-200 hover:border-neutral-300"
                 }`}
               >
-                <p className="truncate text-sm font-semibold text-neutral-800">
+                <p className="truncate text-sm font-semibold text-foreground">
                   {user.email}
                 </p>
                 <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -226,7 +226,7 @@ export const ClientAccessManagement = () => {
           <>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold tracking-tight text-neutral-900">
+                <h3 className="text-lg font-semibold tracking-tight text-foreground">
                   Client Access Control
                 </h3>
                 <p className="text-sm text-muted-foreground">{selectedUser.email}</p>
@@ -256,7 +256,7 @@ export const ClientAccessManagement = () => {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-neutral-900">
+                        <p className="truncate text-sm font-semibold text-foreground">
                           {model.name}
                         </p>
                         <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
@@ -276,7 +276,7 @@ export const ClientAccessManagement = () => {
                         }
                         className={
                           allowed
-                            ? "border-primary-border text-primary hover:bg-primary-soft"
+                            ? "border-error-border text-error-foreground hover:bg-error-soft"
                             : "bg-primary hover:bg-primary-hover"
                         }
                       >
@@ -296,7 +296,7 @@ export const ClientAccessManagement = () => {
 
                     <div className="mt-3 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider">
                       {allowed ? (
-                        <span className="inline-flex items-center gap-1.5 text-primary-hover">
+                        <span className="inline-flex items-center gap-1.5 text-success-foreground">
                           <UserCheck className="h-3.5 w-3.5" /> Access Enabled
                         </span>
                       ) : (

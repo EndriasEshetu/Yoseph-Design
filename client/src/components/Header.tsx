@@ -307,7 +307,7 @@ export const Header = ({ onOpenCart, onSelectProduct, onSelectStudioModel }: Hea
             >
               <ShoppingBag size={20} />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold font-mono">
+                <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold font-mono">
                   {itemCount}
                 </span>
               )}
@@ -487,7 +487,7 @@ const MobileSidebar = ({
                     >
                       <span
                         className={`group flex items-center justify-between py-3 px-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
-                          !activeCategory ? 'bg-primary text-white' : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
+                          !activeCategory ? 'bg-primary text-primary-foreground' : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                         }`}
                       >
                         <span className="font-medium">All</span>
@@ -507,7 +507,7 @@ const MobileSidebar = ({
                         <span
                           className={`group flex items-center justify-between py-3 px-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                             activeCategory === cat
-                              ? 'bg-primary text-white'
+                              ? 'bg-primary text-primary-foreground'
                               : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                           }`}
                         >
@@ -533,7 +533,7 @@ const MobileSidebar = ({
                       <span
                         className={`group flex items-center justify-between py-3 px-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                           activeCategory === THREED_CATEGORY
-                            ? 'bg-primary text-white'
+                            ? 'bg-primary text-primary-foreground'
                             : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                         }`}
                       >

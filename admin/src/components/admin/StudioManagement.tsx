@@ -193,7 +193,7 @@ export const StudioManagement: React.FC = () => {
                           <DropdownMenuItem onClick={() => handleEdit(model)} className="gap-2">
                             <Edit3 className="w-4 h-4" /> Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleDelete(model.id)} className="gap-2 text-primary">
+                          <DropdownMenuItem onClick={() => handleDelete(model.id)}                           className="gap-2 text-error-foreground">
                             <Trash2 className="w-4 h-4" /> Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>

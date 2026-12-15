@@ -28,7 +28,7 @@ export const MainLayout = () => {
 
   return (
     <StudioCategoryProvider>
-      <div className="min-h-screen bg-white font-sans selection:bg-primary selection:text-white">
+      <div className="min-h-screen bg-white font-sans selection:bg-primary selection:text-primary-foreground">
         <ProductShareMeta />
         <LightWaves />
         <Header

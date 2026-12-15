@@ -52,11 +52,11 @@ const SectionCard = ({
 const StatusDot = ({ ok }: { ok: boolean }) => (
   <span className="flex items-center gap-2">
     {ok ? (
-      <CheckCircle2 className="w-4 h-4 text-primary" />
+      <CheckCircle2 className="w-4 h-4 text-success-foreground" />
     ) : (
-      <XCircle className="w-4 h-4 text-primary" />
+      <XCircle className="w-4 h-4 text-error-foreground" />
     )}
-    <span className={ok ? 'text-primary text-sm font-medium' : 'text-primary text-sm font-medium'}>
+    <span className={ok ? 'text-success-foreground text-sm font-medium' : 'text-error-foreground text-sm font-medium'}>
       {ok ? 'Active' : 'Not configured'}
     </span>
   </span>
@@ -177,7 +177,7 @@ export const SettingsManagement: React.FC = () => {
               placeholder="admin@example.com"
             />
           </div>
-          <Button type="submit" disabled={emailLoading || !email.trim()} className="bg-primary hover:bg-primary-hover text-white">
+          <Button type="submit" disabled={emailLoading || !email.trim()} className="bg-primary hover:bg-primary-hover text-primary-foreground">
             {emailLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             Update Email
           </Button>
@@ -236,13 +236,13 @@ export const SettingsManagement: React.FC = () => {
               placeholder="Re-enter new password"
             />
             {confirmPassword && newPassword !== confirmPassword && (
-              <p className="text-xs text-primary">Passwords do not match</p>
+              <p className="text-xs text-error-foreground">Passwords do not match</p>
             )}
           </div>
           <Button
             type="submit"
             disabled={passwordLoading || !currentPassword || !newPassword || !confirmPassword}
-            className="bg-primary hover:bg-primary-hover text-white"
+            className="bg-primary hover:bg-primary-hover text-primary-foreground"
           >
             {passwordLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             Change Password

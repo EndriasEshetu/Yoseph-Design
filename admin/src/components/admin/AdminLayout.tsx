@@ -40,14 +40,14 @@ const SidebarLink = ({
     className={cn(
       "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
       isActive
-        ? "bg-primary text-white shadow-lg"
+        ? "bg-primary text-primary-foreground shadow-lg"
         : "text-muted-foreground hover:bg-primary-soft hover:text-primary",
     )}
   >
     <Icon
       className={cn(
         "w-5 h-5",
-        isActive ? "text-white" : "text-muted-foreground group-hover:text-primary",
+        isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary",
       )}
     />
     <span className="font-medium">{label}</span>

@@ -76,13 +76,13 @@ export const StudioModelCard = ({ model, onViewDetails }: StudioModelCardProps) 
         )}
       </div>
       <div>
-        <h3 className="text-sm font-medium uppercase tracking-wider text-neutral-800 line-clamp-1">
+        <h3 className="text-sm font-medium uppercase tracking-wider text-foreground line-clamp-1">
           {model.name}
         </h3>
         <p className="text-xs text-muted-foreground mt-1">{model.category}</p>
         <button
           onClick={onViewDetails}
-          className="mt-3 w-full bg-primary hover:bg-primary-hover text-white py-2.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-colors md:hidden rounded-4xl"
+          className="mt-3 w-full bg-primary hover:bg-primary-hover text-primary-foreground py-2.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest transition-colors md:hidden rounded-4xl"
         >
           <Eye size={16} />
           View Details

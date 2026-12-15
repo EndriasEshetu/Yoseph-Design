@@ -37,7 +37,7 @@ export const Hero = () => {
                 e.preventDefault();
                 document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group bg-primary text-white px-8 py-4 text-xs font-bold uppercase tracking-widest inline-flex items-center gap-3 hover:bg-primary-hover transition-all duration-300 shadow-lg hover:shadow-xl"
+              className="group bg-primary text-primary-foreground px-8 py-4 text-xs font-bold uppercase tracking-widest inline-flex items-center gap-3 hover:bg-primary-hover transition-all duration-300 shadow-lg hover:shadow-xl"
             >
               Shop The Collection
               <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />

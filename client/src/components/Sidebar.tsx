@@ -31,7 +31,7 @@ export const Sidebar = () => {
           >
             <motion.span
               className={`group flex items-center justify-between py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
-                !activeCategory ? 'bg-primary text-white' : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
+                !activeCategory ? 'bg-primary text-primary-foreground' : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
               }`}
               whileHover={{ x: !activeCategory ? 0 : 4 }}
               whileTap={{ scale: 0.98 }}
@@ -50,7 +50,7 @@ export const Sidebar = () => {
               <motion.span
                 className={`group flex items-center justify-between py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                   activeCategory === category.name
-                    ? 'bg-primary text-white'
+                    ? 'bg-primary text-primary-foreground'
                     : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
                 }`}
                 whileHover={{ x: activeCategory === category.name ? 0 : 4 }}
@@ -79,7 +79,7 @@ export const Sidebar = () => {
             <motion.span
               className={`group flex items-center justify-between py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 rounded ${
                 activeCategory === THREED_CATEGORY
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
               }`}
               whileHover={{ x: activeCategory === THREED_CATEGORY ? 0 : 4 }}

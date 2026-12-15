@@ -19,7 +19,7 @@ export const StudioSidebar = () => {
               onClick={() => setSelectedCategory(category.id)}
               className={`group flex items-center justify-between w-full py-3 px-4 -mx-4 text-sm uppercase tracking-widest transition-all duration-200 text-left ${
                 selectedCategory === category.id
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-neutral-600 hover:bg-primary-soft hover:text-primary'
               }`}
               whileHover={{ x: selectedCategory === category.id ? 0 : 4 }}

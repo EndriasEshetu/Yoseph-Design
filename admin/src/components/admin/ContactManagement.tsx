@@ -39,8 +39,8 @@ import { format } from 'date-fns';
 
 const StatusBadge = ({ status }: { status: ContactMessageStatus }) => {
   const styles: Record<ContactMessageStatus, string> = {
-    new: 'bg-primary-soft text-primary-hover',
-    read: 'bg-primary-soft text-primary-hover',
+    new: 'bg-warning-soft text-warning-foreground',
+    read: 'bg-neutral-100 text-neutral-700',
     archived: 'bg-neutral-200 text-neutral-600',
   };
   return (
@@ -211,7 +211,7 @@ export const ContactManagement: React.FC = () => {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => remove(m.id)}
-                            className="gap-2 text-primary focus:text-primary"
+                            className="gap-2 text-error-foreground focus:text-error-foreground"
                           >
                             <Trash2 className="w-4 h-4" /> Delete
                           </DropdownMenuItem>
@@ -257,7 +257,7 @@ export const ContactManagement: React.FC = () => {
           </DialogHeader>
           {selected && (
             <div className="py-2 overflow-y-auto">
-              <p className="text-sm text-neutral-800 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
                 {selected.message}
               </p>
             </div>

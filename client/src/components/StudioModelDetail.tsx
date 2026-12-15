@@ -77,7 +77,7 @@ export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailP
                         <a
                           href={inlineUrl}
                           download
-                          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 border border-neutral-200 hover:border-neutral-300 rounded-lg transition-colors"
+                          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:text-foreground border border-neutral-200 hover:border-neutral-300 rounded-lg transition-colors"
                         >
                           <Download size={14} />
                           Download
@@ -86,7 +86,7 @@ export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailP
                           href={inlineUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 border border-neutral-200 hover:border-neutral-300 rounded-lg transition-colors"
+                          className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:text-foreground border border-neutral-200 hover:border-neutral-300 rounded-lg transition-colors"
                         >
                           <ExternalLink size={14} />
                           Open in Tab
@@ -146,7 +146,7 @@ export const StudioModelDetail = ({ model, isOpen, onClose }: StudioModelDetailP
                       href={inlineUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-medium bg-primary text-white rounded-lg"
+                      className="flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-medium bg-primary text-primary-foreground rounded-lg"
                     >
                       <ExternalLink size={14} />
                       Open in Tab

@@ -141,7 +141,7 @@ export const ContactPage = () => {
           <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-muted-foreground block mb-4">
             Get in touch
           </span>
-          <h1 className="text-3xl md:text-4xl font-light tracking-tight text-neutral-900">
+          <h1 className="text-3xl md:text-4xl font-light tracking-tight text-foreground">
             Contact Us
           </h1>
           <p className="mt-4 text-neutral-600 max-w-xl mx-auto">
@@ -225,7 +225,7 @@ export const ContactPage = () => {
                 <select
                   id="contact-category"
                   required
-                  className="w-full appearance-none border-b border-neutral-200 bg-transparent py-2 pr-8 text-sm text-neutral-900 outline-none transition-colors focus:border-primary"
+                  className="w-full appearance-none border-b border-neutral-200 bg-transparent py-2 pr-8 text-sm text-foreground outline-none transition-colors focus:border-primary"
                   value={formData.category}
                   onChange={(e) =>
                     setFormData({ ...formData, category: e.target.value })
@@ -271,7 +271,7 @@ export const ContactPage = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-primary text-white px-8 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-primary-hover transition-colors rounded-lg disabled:opacity-60 disabled:pointer-events-none"
+              className="w-full md:w-auto inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-8 py-3 text-sm font-semibold uppercase tracking-wider hover:bg-primary-hover transition-colors rounded-lg disabled:opacity-60 disabled:pointer-events-none"
             >
               {submitting ? (
                 <>

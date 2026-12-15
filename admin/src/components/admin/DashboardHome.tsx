@@ -28,7 +28,7 @@ const StatCard = ({ title, value, icon: Icon, change }: {
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{title}</CardTitle>
         <div className="p-2 bg-neutral-50 rounded-lg">
-          <Icon className="w-4 h-4 text-neutral-900" />
+          <Icon className="w-4 h-4 text-foreground" />
         </div>
       </CardHeader>
       <CardContent>
@@ -36,11 +36,11 @@ const StatCard = ({ title, value, icon: Icon, change }: {
         {change !== null ? (
           <p className="text-xs mt-1 flex items-center gap-1">
             {isPositive ? (
-              <ArrowUpRight className="w-3 h-3 text-primary" />
+              <ArrowUpRight className="w-3 h-3 text-success-foreground" />
             ) : (
-              <ArrowDownRight className="w-3 h-3 text-primary" />
+              <ArrowDownRight className="w-3 h-3 text-error-foreground" />
             )}
-            <span className={isPositive ? 'text-primary' : 'text-primary'}>{Math.abs(change)}%</span>
+            <span className={isPositive ? 'text-success-foreground' : 'text-error-foreground'}>{Math.abs(change)}%</span>
             <span className="text-muted-foreground font-medium ml-1">vs last month</span>
           </p>
         ) : (
@@ -178,7 +178,7 @@ export const DashboardHome: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card className="border-neutral-100 shadow-sm bg-primary text-white">
+        <Card className="border-neutral-100 shadow-sm bg-primary text-primary-foreground">
           <CardHeader>
             <CardTitle className="text-white">Store Insights</CardTitle>
           </CardHeader>

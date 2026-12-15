@@ -168,7 +168,7 @@ export const ProductManagement: React.FC = () => {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleDelete(product.id)}
-                            className="gap-2 text-primary focus:text-primary"
+                            className="gap-2 text-error-foreground focus:text-error-foreground"
                           >
                             <Trash2 className="w-4 h-4" /> Delete
                           </DropdownMenuItem>

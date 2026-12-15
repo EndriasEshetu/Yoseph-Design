@@ -127,7 +127,7 @@ export const CartDrawer = ({
               </div>
               <button
                 onClick={onCheckout}
-                className="w-full bg-primary text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-primary-hover transition-colors"
+                className="w-full bg-primary text-primary-foreground py-4 text-xs font-bold uppercase tracking-widest hover:bg-primary-hover transition-colors"
               >
                 Proceed to Checkout
               </button>

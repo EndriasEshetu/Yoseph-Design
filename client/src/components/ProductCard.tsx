@@ -109,7 +109,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
       <div className="flex lg:hidden gap-4 mb-3">
         <button
           onClick={handleAddToCart}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-primary hover:bg-primary-hover text-white text-[11px] font-semibold uppercase tracking-wider active:scale-95 transition-all cursor-pointer rounded-4xl"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground text-[11px] font-semibold uppercase tracking-wider active:scale-95 transition-all cursor-pointer rounded-4xl"
         >
           <Plus size={13} />
           <span>Add</span>
@@ -135,7 +135,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onGet3DModel 
 
       <div className="flex justify-between items-start">
         <div className="flex-1 mr-4">
-          <h3 className="text-sm font-medium uppercase tracking-wider text-neutral-800 line-clamp-1">{product.name}</h3>
+          <h3 className="text-sm font-medium uppercase tracking-wider text-foreground line-clamp-1">{product.name}</h3>
           <p className="text-xs text-muted-foreground mt-1">{product.category}</p>
         </div>
         <span className="text-sm font-semibold whitespace-nowrap">Br {product.price.toLocaleString()}</span>
